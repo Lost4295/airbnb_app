@@ -9,5 +9,6 @@ object Destinations {
     const val RENT_2 = "rent_2"
     const val RENT_3 = "rent_3"
     const val MESSAGERIE = "messagerie"
+    const val CONVERSATION = "conversation"
     const val PROFILE = "profile"
 }
