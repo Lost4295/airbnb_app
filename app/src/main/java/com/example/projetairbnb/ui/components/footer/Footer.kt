@@ -9,15 +9,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.example.projetairbnb.R
+import com.example.projetairbnb.ui.viewModels.Destinations
 
 @Composable
-fun Footer(
-    onSearchButton: () -> Unit,
-    onRentButton: () -> Unit,
-    onMessagerieButton: () -> Unit,
-    onProfileButton: () -> Unit,
-) {
+fun Footer(navController: NavController) {
     val selectedButton = remember { mutableIntStateOf(0) }
 
     NavigationBar {
@@ -26,7 +24,7 @@ fun Footer(
             selected = selectedButton.intValue == 0,
             onClick = {
                 selectedButton.intValue = 0
-                onSearchButton()
+                navController.navigate(Destinations.HOMEPAGE)
             },
             icon = {
                 Icon(
@@ -42,7 +40,7 @@ fun Footer(
             selected = selectedButton.intValue == 1,
             onClick = {
                 selectedButton.intValue = 1
-                onRentButton()
+                navController.navigate(Destinations.RENT_1)
             },
             icon = {
                 Icon(
@@ -58,7 +56,7 @@ fun Footer(
             selected = selectedButton.intValue == 2,
             onClick = {
                 selectedButton.intValue = 2
-                onMessagerieButton()
+                navController.navigate(Destinations.MESSAGERIE)
             },
             icon = {
                 Icon(
@@ -74,7 +72,7 @@ fun Footer(
             selected = selectedButton.intValue == 3,
             onClick = {
                 selectedButton.intValue = 3
-                onProfileButton()
+                navController.navigate(Destinations.PROFILE)
             },
             icon = {
                 Icon(
@@ -90,10 +88,6 @@ fun Footer(
 @Preview
 @Composable
 fun FooterPreview() {
-    Footer(
-        onSearchButton = {},
-        onRentButton = {},
-        onMessagerieButton = {},
-        onProfileButton= {}
-    )
+    val navController = rememberNavController()
+    Footer(navController = navController)
 }
