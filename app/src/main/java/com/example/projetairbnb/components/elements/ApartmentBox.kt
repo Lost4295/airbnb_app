@@ -1,0 +1,60 @@
+package com.example.projetairbnb.components.elements
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+
+
+@Composable
+fun ApartmentBox(
+    title: String = "Cozy Apartment",
+    onClick: () -> Unit = {}
+    //will be changed by Id:Int
+) {
+    Surface(modifier = Modifier.padding(15.dp), onClick = onClick) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Surface(
+                shape = RoundedCornerShape(5.dp),
+                border = BorderStroke(1.dp, Color.Black),
+                modifier = Modifier
+                    .size(100.dp)
+                    .padding(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text("Image")
+                }
+            }
+
+            Text(
+                text = if (title.length > 20) title.take(25) + "... - Ville" else "$title - Ville",
+                modifier = Modifier.padding(5.dp)
+            )
+            Text(text = "120.00 €/night . ⭐ 4.98", modifier = Modifier.padding(5.dp))
+        }
+
+    }
+
+}
+
+@Preview
+@Composable
+fun ApartmentBoxPreview() {
+    ApartmentBox()
+}

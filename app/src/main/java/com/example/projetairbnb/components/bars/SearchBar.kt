@@ -27,7 +27,7 @@ fun SearchBar() {
             .padding(10.dp)
             .height(50.dp),
         shadowElevation = 5.dp,
-        shape = RoundedCornerShape(35.dp),
+        shape = RoundedCornerShape(35.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
