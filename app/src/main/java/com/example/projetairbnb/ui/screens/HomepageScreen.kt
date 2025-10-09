@@ -11,10 +11,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.projetairbnb.ui.components.ApartmentList
 import com.example.projetairbnb.ui.components.bars.FilterBar
 import com.example.projetairbnb.ui.components.bars.SearchBar
+import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 
 @Composable
-fun HomepageScreen(navController: NavController) {
+fun HomepageScreen(viewModel: ApartmentViewModel) {
     Surface (modifier = Modifier.fillMaxSize()){
         Column {
             Surface (color = Color.Gray){

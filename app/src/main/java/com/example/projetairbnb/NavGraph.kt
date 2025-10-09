@@ -28,15 +28,15 @@ fun NavGraph(
         navController = navController,
         startDestination = Destinations.LOGIN
     ) {
-        composable(Destinations.LOGIN) { LoginScreen(navController) }
-        composable(Destinations.SIGNUP) { SignupScreen(navController) }
-        composable(Destinations.HOMEPAGE) { HomepageScreen(navController) }
-        composable(Destinations.PROPERTY) { PropertyScreen(navController) }
-        composable(Destinations.RENT_1) { Rent1Screen(navController) }
-        composable(Destinations.RENT_2) { Rent2Screen(navController) }
-        composable(Destinations.RENT_3) { Rent3Screen(navController) }
-        composable(Destinations.MESSAGERIE) { MessagerieScreen(navController) }
-        composable(Destinations.CONVERSATION) { ConversationScreen(navController) }
-        composable(Destinations.PROFILE) { ProfileScreen(navController) }
+        composable(Destinations.LOGIN) { LoginScreen(viewModel) }
+        composable(Destinations.SIGNUP) { SignupScreen(viewModel) }
+        composable(Destinations.HOMEPAGE) { HomepageScreen(viewModel) }
+        composable(Destinations.PROPERTY) { PropertyScreen(viewModel) }
+        composable(Destinations.RENT_1) { Rent1Screen(viewModel) }
+        composable(Destinations.RENT_2) { Rent2Screen(viewModel) }
+        composable(Destinations.RENT_3) { Rent3Screen(viewModel) }
+        composable(Destinations.MESSAGERIE) { MessagerieScreen(viewModel) }
+        composable(Destinations.CONVERSATION) { ConversationScreen(viewModel) }
+        composable(Destinations.PROFILE) { ProfileScreen(viewModel) }
     }
 }
