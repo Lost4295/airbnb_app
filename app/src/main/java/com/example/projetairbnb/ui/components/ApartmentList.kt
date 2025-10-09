@@ -11,14 +11,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.projetairbnb.models.Apartment
 import com.example.projetairbnb.ui.components.elements.ApartmentBox
 
 @Composable
 fun ApartmentList(
     title: String = "Title",
-) {
-
-    val l = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "10")
+    apartments: List<Apartment> = listOf(),
+    onCLick : (Int) -> Unit
+){
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -30,12 +31,21 @@ fun ApartmentList(
                 color = Color.Blue,
                 modifier = Modifier.padding(start = 15.dp, top = 15.dp)
             )
-            LazyRow {
-                items(l.size) {
-                    l.forEach { elem ->
-                        ApartmentBox(elem)
+            if (apartments.isNotEmpty()) {
+
+                LazyRow {
+                    items(apartments.size) {
+                        apartments.forEach { elem ->
+                            ApartmentBox(elem, onClick = { onCLick(elem.id) })
+                        }
                     }
                 }
+            } else {
+                Text(
+                    text = "No apartments available",
+                    color = Color.Gray,
+                    modifier = Modifier.padding(15.dp)
+                )
             }
         }
 
@@ -45,7 +55,44 @@ fun ApartmentList(
 
 @Preview
 @Composable
+fun ApartmentListEmptyPreview() {
+    ApartmentList("Vide",onCLick = {_->})
+}
+
+@Preview
+@Composable
 fun ApartmentListPreview() {
-    ApartmentList()
+    ApartmentList(title = "Liste", onCLick = {_->}, apartments = listOf(
+        Apartment(
+            id = 1,
+            title = "Beautiful apartment in the city center",
+            description = "A lovely apartment located in the heart of the city, close to all amenities.",
+            price = 150.00f,
+            rating = 4.85f,
+            city = "Paris",
+            address = "123 Main St, Paris",
+            images = listOf()
+        ),
+        Apartment(
+            id = 2,
+            title = "Cozy studio near the beach",
+            description = "A small but comfortable studio just a short walk from the beach.",
+            price = 90.00f,
+            rating = 4.50f,
+            city = "Nice",
+            address = "456 Beach Rd, Nice",
+            images = listOf()
+        ),
+        Apartment(
+            id = 3,
+            title = "Spacious loft with a great view",
+            description = "A modern loft with large windows offering stunning views of the city skyline.",
+            price = 200.00f,
+            rating = 4.95f,
+            city = "Lyon",
+            address = "789 Skyline Ave, Lyon",
+            images = listOf()
+        ))
+    )
 }
 
