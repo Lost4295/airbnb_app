@@ -16,11 +16,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.projetairbnb.models.Apartment
 
 
 @Composable
 fun ApartmentBox(
-    title: String = "Cozy Apartment",
+    apartment: Apartment = Apartment(
+        id = 0,
+        title = "Title",
+        description = "Description",
+        price = 120.00f,
+        rating = 4.98f,
+        city = "City",
+        address = "Address",
+        images = listOf()
+    ),
     onClick: () -> Unit = {}
     //will be changed by Id:Int
 ) {
@@ -43,7 +53,7 @@ fun ApartmentBox(
             }
 
             Text(
-                text = if (title.length > 20) title.take(25) + "... - Ville" else "$title - Ville",
+                text = if (apartment.title.length > 20) apartment.title.take(25) + "... - ${apartment.city}" else "${apartment.title} - ${apartment.city}",
                 modifier = Modifier.padding(5.dp)
             )
             Text(text = "120.00 €/night . ⭐ 4.98", modifier = Modifier.padding(5.dp))

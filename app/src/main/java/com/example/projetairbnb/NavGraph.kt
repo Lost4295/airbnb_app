@@ -2,9 +2,11 @@ package com.example.projetairbnb
 
 import AppDatabase
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.LoginScreen
@@ -30,10 +32,25 @@ fun NavGraph(
         navController = navController,
         startDestination = Destinations.LOGIN
     ) {
-        composable(Destinations.LOGIN) { LoginScreen(viewModel,db) }
-        composable(Destinations.SIGNUP) { SignupScreen(viewModel,db) }
-        composable(Destinations.HOMEPAGE) { HomepageScreen(viewModel,db) }
-        composable(Destinations.PROPERTY) { PropertyScreen(viewModel,db) }
+        composable(Destinations.LOGIN) { LoginScreen(viewModel) }
+        composable(Destinations.SIGNUP) { SignupScreen(viewModel) }
+        composable(Destinations.HOMEPAGE) {
+            HomepageScreen(
+                viewModel,
+                db,
+                onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") })
+        }
+        composable(
+            route = "${Destinations.PROPERTY}/{appartId}",
+            arguments = listOf(navArgument(name = "appartId") { type = NavType.IntType })
+        ) { Entry ->
+            val id = Entry.arguments?.getInt("appartId") ?: -1
+            PropertyScreen(
+                id = id,
+                viewModel = viewModel,
+                db = db,
+            )
+        }
         composable(Destinations.RENT_1) { Rent1Screen(viewModel,db) }
         composable(Destinations.RENT_2) { Rent2Screen(viewModel,db) }
         composable(Destinations.RENT_3) { Rent3Screen(viewModel,db) }
