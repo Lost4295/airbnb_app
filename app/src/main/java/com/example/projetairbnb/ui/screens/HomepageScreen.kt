@@ -1,7 +1,7 @@
 package com.example.projetairbnb.ui.screens
 
+import AppDatabase
 import androidx.compose.runtime.Composable
-import androidx.navigation.NavController
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
@@ -15,7 +15,7 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 
 @Composable
-fun HomepageScreen(viewModel: ApartmentViewModel) {
+fun HomepageScreen(viewModel: ApartmentViewModel, db: AppDatabase) {
     Surface (modifier = Modifier.fillMaxSize()){
         Column {
             Surface (color = Color.Gray){

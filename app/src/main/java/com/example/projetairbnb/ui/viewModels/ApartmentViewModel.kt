@@ -2,13 +2,14 @@ package com.example.projetairbnb.ui.viewModels
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
-import com.example.projetairbnb.models.Apartment
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
+
 import com.example.projetairbnb.repositories.ApartmentRepository
 
 class ApartmentViewModel : ViewModel() {
     private val repository = ApartmentRepository()
     private val _apartments =
-        mutableStateListOf<Apartment>().apply { addAll(repository.getAllApartments()) }
+        mutableStateListOf<ApartmentEntity>().apply { addAll(repository.getAllApartments()) }
     val apartments = _apartments
     var iterator = 1
 
@@ -23,7 +24,7 @@ class ApartmentViewModel : ViewModel() {
         city: String
 
     ) {
-        val apartment = Apartment(
+        val apartment: ApartmentEntity = ApartmentEntity(
             id = iterator,
             title = title,
             price = price,
@@ -38,16 +39,16 @@ class ApartmentViewModel : ViewModel() {
         _apartments.add(apartment)
     }
 
-    fun getApartmentById(id: Int): Apartment? {
+    fun getApartmentById(id: Int): ApartmentEntity? {
         return _apartments.find { it.id == id }
     }
 
-    fun deleteApartment(apartment: Apartment) {
+    fun deleteApartment(apartment: ApartmentEntity) {
         repository.deleteApartment(apartment)
         _apartments.removeAll { it.id == apartment.id }
     }
 
-    fun updateApartment(updatedApartment: Apartment) {
+    fun updateApartment(updatedApartment: ApartmentEntity) {
         repository.updateApartment(updatedApartment)
         val index = _apartments.indexOfFirst { it.id == updatedApartment.id }
         if (index != -1) {
@@ -55,7 +56,7 @@ class ApartmentViewModel : ViewModel() {
         }
     }
 
-    fun filteredApartments(query: String): List<Apartment> {
+    fun filteredApartments(query: String): List<ApartmentEntity> {
         return if (query.isEmpty()) {
             apartments
         } else {
