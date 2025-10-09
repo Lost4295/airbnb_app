@@ -1,10 +1,14 @@
-package com.example.projetairbnb.components.elements
+package com.example.projetairbnb.ui.components.bars
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,29 +21,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun FilterButton(
-    text: String = "Filters",
-    onClick: () -> Unit = { }
-)
-{
+fun SearchBar() {
     Surface(
         modifier = Modifier
-            .padding(15.dp)
-            .height(40.dp),
+            .fillMaxWidth()
+            .padding(10.dp)
+            .height(50.dp),
         shadowElevation = 5.dp,
-        shape = RoundedCornerShape(25.dp),
-        onClick = onClick
+        shape = RoundedCornerShape(35.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(10.dp)
+            modifier = Modifier.padding(start = 10.dp)
         ) {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = "Search Icon",
+                modifier = Modifier.size(35.dp)
+            )
             Text(
-                text = text,
-                color = Color.Blue,
+                text = "Search for a city",
+                color = Color.Gray,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.Light
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -47,6 +51,6 @@ fun FilterButton(
 
 @Preview
 @Composable
-fun FilterButtonPreview() {
-    FilterButton()
+fun SearchBarPreview() {
+    SearchBar()
 }

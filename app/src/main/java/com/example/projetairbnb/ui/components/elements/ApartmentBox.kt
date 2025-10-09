@@ -1,4 +1,4 @@
-package com.example.projetairbnb.components.elements
+package com.example.projetairbnb.ui.components.elements
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
