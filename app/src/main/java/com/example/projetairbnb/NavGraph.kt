@@ -32,8 +32,8 @@ fun NavGraph(
         navController = navController,
         startDestination = Destinations.LOGIN
     ) {
-        composable(Destinations.LOGIN) { LoginScreen(viewModel) }
-        composable(Destinations.SIGNUP) { SignupScreen(viewModel) }
+        composable(Destinations.LOGIN) { LoginScreen(viewModel,db) }
+        composable(Destinations.SIGNUP) { SignupScreen(viewModel,db) }
         composable(Destinations.HOMEPAGE) {
             HomepageScreen(
                 viewModel,
