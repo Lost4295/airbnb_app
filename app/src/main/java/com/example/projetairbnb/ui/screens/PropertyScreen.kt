@@ -31,13 +31,13 @@ import com.example.projetairbnb.R
 import com.example.projetairbnb.ui.components.bars.ApartmentBottomBar
 
 @Composable
-fun PropertyScreen(id: Int = 0, viewModel: ApartmentViewModel) {
+fun PropertyScreen(id: Int = 0, viewModel: ApartmentViewModel, onBackClick:()->Unit={}) {
     val apartment = viewModel.apartments.find { it.id == id }
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(15.dp)) {
             if (apartment != null) {
                 ApartmentTopBar(
-                    onBackClick = { /* TODO */ },
+                    onBackClick = onBackClick,
                     showFavourite = true,
                     isFavorited = false
                 )

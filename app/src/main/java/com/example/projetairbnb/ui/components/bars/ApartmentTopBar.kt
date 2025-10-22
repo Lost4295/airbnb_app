@@ -16,7 +16,12 @@ import androidx.compose.ui.unit.dp
 import com.example.projetairbnb.R
 
 @Composable
-fun ApartmentTopBar(onBackClick: () -> Unit, isFavorited: Boolean, showFavourite: Boolean) {
+fun ApartmentTopBar(
+    onBackClick: () -> Unit,
+    isFavorited: Boolean,
+    showFavourite: Boolean,
+    onClickFavourite: () -> Unit = {}
+) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Surface(
             modifier = Modifier.fillMaxWidth()
@@ -27,7 +32,11 @@ fun ApartmentTopBar(onBackClick: () -> Unit, isFavorited: Boolean, showFavourite
             ) {
                 BackButton(onBackClick = onBackClick)
                 if (showFavourite) {
-                    FavouriteButton(isFavorited = isFavorited)
+                    Surface (modifier = Modifier.clickable(
+                        onClick = onClickFavourite
+                    )) {
+                        FavouriteButton(isFavorited = isFavorited)
+                    }
                 }
 
             }
@@ -40,12 +49,15 @@ fun BackButton(onBackClick: () -> Unit) {
     Image(
         painterResource(R.drawable.baseline_arrow_back_24),
         contentDescription = null,
-        modifier = Modifier.size(50.dp).clickable { onBackClick() }
+        modifier = Modifier
+            .size(50.dp)
+            .clickable { onBackClick() }
     )
 }
 
 @Composable
 fun FavouriteButton(isFavorited: Boolean) {
+
     if (isFavorited) {
         Image(
             painterResource(R.drawable.baseline_favorite_24),
