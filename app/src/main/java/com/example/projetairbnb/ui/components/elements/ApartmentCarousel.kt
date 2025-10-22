@@ -1,6 +1,5 @@
 package com.example.projetairbnb.ui.components.elements
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
