@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.projetairbnb.ui.components.ApartmentList
 import com.example.projetairbnb.ui.components.bars.FilterBar
 import com.example.projetairbnb.ui.components.bars.SearchBar
+import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 
@@ -32,7 +33,12 @@ fun HomepageScreen(viewModel: ApartmentViewModel, onClick: (Int) -> Unit) {
                 FilterBar()
             }
         },
-        bottomBar = {/*The bottom bar */ }
+        bottomBar = { Footer(
+            onSearchButton = {},
+            onRentButton = {},
+            onMessagerieButton = {},
+            onProfileButton = {}
+        ) }
 
     )
     { paddingValues ->
@@ -69,7 +75,12 @@ fun HomeScreenPreview() {
                 FilterBar()
             }
         },
-        bottomBar = {/*The bottom bar */ }
+        bottomBar = { Footer(
+            onSearchButton = {},
+            onRentButton = {},
+            onMessagerieButton = {},
+            onProfileButton = {}
+        ) }
 
     )
     { paddingValues ->
