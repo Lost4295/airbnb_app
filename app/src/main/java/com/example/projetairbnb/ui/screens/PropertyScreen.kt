@@ -1,5 +1,6 @@
 package com.example.projetairbnb.ui.screens
 
+import AppDatabase
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
@@ -11,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 @Composable
-fun PropertyScreen(id: Int = 0, viewModel: ApartmentViewModel) {
+fun PropertyScreen(id: Int = 0, viewModel: ApartmentViewModel, db: AppDatabase) {
     val apartment = viewModel.apartments.find { it.id == id }
     Surface {
         Column( modifier = Modifier.padding(15.dp)) {
