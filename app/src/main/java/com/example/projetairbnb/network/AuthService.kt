@@ -1,6 +1,44 @@
 package com.example.projetairbnb.network
 
+import com.example.projetairbnb.network.dto.MessageResponse
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.POST
+
 interface AuthService {
+
+    // --- Création d'utilisateur ---
+    @POST("auth/signup")
+    suspend fun signup(
+        @Body request: SignupRequest
+    ): Response<SignupResponse>
+
+    // --- Connexion de l'utilisateur ---
+    @POST("auth/login")
+    suspend fun login(
+        @Body request: LoginRequest
+    ): Response<LoginResponse>
+
+    // --- Refresh token ---
+    @POST("auth/refresh")
+    suspend fun refresh(
+        @Body request: RefreshRequest
+    ): Response<RefreshResponse>
+
+    // --- Récupère les informations de l'utilisateur connecté ---
+    @GET("auth/me")
+    suspend fun me(): Response<UserResponse>
+
+    // --- Déconnecte l'utilisateur ---
+    @POST("auth/logout")
+    suspend fun logout(): Response<MessageResponse>
+
+    // --- Modification du mot de passe de l'utilisateur ---
+    @POST("auth/reset-password")
+    suspend fun resetPassword(
+        @Body request: ResetPasswordRequest
+    ): Response<MessageResponse>
 
 }
 
