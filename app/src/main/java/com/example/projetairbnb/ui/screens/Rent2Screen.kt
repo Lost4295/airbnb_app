@@ -4,6 +4,6 @@ import androidx.compose.runtime.Composable
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 @Composable
-fun Rent2Screen(viewModel: ApartmentViewModel) {
+fun Rent2Screen(id:Int, viewModel: ApartmentViewModel) {
 
 }

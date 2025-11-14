@@ -47,9 +47,36 @@ fun NavGraph(
                 viewModel = viewModel
             )
         }
-        composable(Destinations.RENT_1) { Rent1Screen(viewModel) }
-        composable(Destinations.RENT_2) { Rent2Screen(viewModel) }
-        composable(Destinations.RENT_3) { Rent3Screen(viewModel) }
+        composable(
+            route = "${Destinations.RENT_1}/{appartId}",
+            arguments = listOf(navArgument(name = "appartId") { type = NavType.IntType })
+        ) { entry ->
+            val id = entry.arguments?.getInt("appartId")
+            Rent1Screen(
+                id = id,
+                viewModel = viewModel
+            )
+        }
+        composable(
+            route = "${Destinations.RENT_2}/{appartId}",
+            arguments = listOf(navArgument(name = "appartId") { type = NavType.IntType })
+        ) { entry ->
+            val id = entry.arguments?.getInt("appartId")
+            Rent2Screen(
+                id = id,
+                viewModel = viewModel
+            )
+        }
+        composable(
+            route = "${Destinations.RENT_3}/{appartId}",
+            arguments = listOf(navArgument(name = "appartId") { type = NavType.IntType })
+        ) { entry ->
+            val id = entry.arguments?.getInt("appartId")
+            Rent3Screen(
+                id = id,
+                viewModel = viewModel
+            )
+        }
         composable(Destinations.MESSAGERIE) { MessagerieScreen(viewModel) }
         composable(Destinations.CONVERSATION) { ConversationScreen(viewModel) }
         composable(Destinations.PROFILE) { ProfileScreen(viewModel) }
