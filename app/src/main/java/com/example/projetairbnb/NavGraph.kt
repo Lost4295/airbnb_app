@@ -10,6 +10,7 @@ import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.LoginScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
+import com.example.projetairbnb.ui.screens.PaymentScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.PropertyScreen
 import com.example.projetairbnb.ui.screens.Rent1Screen
@@ -18,11 +19,15 @@ import com.example.projetairbnb.ui.screens.Rent3Screen
 import com.example.projetairbnb.ui.screens.SignupScreen
 import com.example.projetairbnb.ui.viewModels.Destinations
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.viewmodels.PaymentViewModel
+import com.stripe.android.paymentsheet.PaymentSheet
 
 
 @Composable
 fun NavGraph(
-    viewModel: ApartmentViewModel
+    viewModel: ApartmentViewModel,
+    paymentViewModel: PaymentViewModel,
+    paymentSheet: PaymentSheet
 ) {
     val navController = rememberNavController()
 
@@ -37,6 +42,8 @@ fun NavGraph(
                 viewModel,
                 onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") })
         }
+
+
         composable(
             route = "${Destinations.PROPERTY}/{appartId}",
             arguments = listOf(navArgument(name = "appartId") { type = NavType.IntType })
@@ -45,7 +52,11 @@ fun NavGraph(
             PropertyScreen(
                 id = id,
                 viewModel = viewModel,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onClick = {
+                    // setPaymentState to ready
+                    paymentViewModel.resetPayment()
+                    navController.navigate("buy")}
             )
         }
         composable(
@@ -76,6 +87,14 @@ fun NavGraph(
             Rent3Screen(
                 id = id,
                 viewModel = viewModel
+            )
+        }
+        composable(
+            route = "buy"
+        ) {
+            PaymentScreen(
+                viewModel = paymentViewModel,
+                paymentSheet = paymentSheet,
             )
         }
         composable(Destinations.MESSAGERIE) { MessagerieScreen(viewModel) }

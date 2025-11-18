@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -31,7 +32,7 @@ import com.example.projetairbnb.R
 import com.example.projetairbnb.ui.components.bars.ApartmentBottomBar
 
 @Composable
-fun PropertyScreen(id: Int = 0, viewModel: ApartmentViewModel, onBackClick:()->Unit={}) {
+fun PropertyScreen(id: Int = 0, viewModel: ApartmentViewModel, onBackClick:()->Unit={}, onClick: ()->Unit={}) {
     val apartment = viewModel.apartments.find { it.id == id }
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(15.dp)) {
@@ -60,6 +61,9 @@ fun PropertyScreen(id: Int = 0, viewModel: ApartmentViewModel, onBackClick:()->U
                 Text(text = apartment.description)
                 HorizontalDivider(thickness = 2.dp)
 
+                Button(onClick = onClick) {
+                    Text(text = "Acheter")
+                }
             } else {
                 Text(text = "Apartment not found")
             }
