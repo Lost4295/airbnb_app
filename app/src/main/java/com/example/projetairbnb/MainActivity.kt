@@ -9,13 +9,11 @@ import androidx.room.Room
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
+
 class MainActivity : ComponentActivity() {
     private val viewModel: ApartmentViewModel by viewModels()
 
-    private val db = Room.databaseBuilder(
-        applicationContext,
-        AppDatabase::class.java, "airbnb_database"
-    ).build()
+    val db = (application as AirbnbBdd).database
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
