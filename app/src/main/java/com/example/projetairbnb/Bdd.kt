@@ -22,16 +22,7 @@ class AirbnbBdd : Application() {
             applicationContext,
             AppDatabase::class.java,
             "airbnb_database"
-        )
-            .addCallback(object : RoomDatabase.Callback() {
-                override fun onCreate(db: SupportSQLiteDatabase) {
-                    super.onCreate(db)
-                    CoroutineScope(Dispatchers.IO).launch {
-                        PresetsLoader.loadApartments(database.apartmentDao())
-                    }
-                }
-            })
-            .build()
+        ).build()
     }
 }
 

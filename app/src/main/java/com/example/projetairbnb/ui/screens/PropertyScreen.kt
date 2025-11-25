@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.room.Database
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 @Composable
@@ -25,18 +26,4 @@ fun PropertyScreen(id: Int = 0, viewModel: ApartmentViewModel, db: AppDatabase) 
         }
     }
 
-}
-
-
-@Preview
-@Composable
-fun PropertyScreenPreview() {
-    PropertyScreen(2, ApartmentViewModel())
-}
-
-
-@Preview
-@Composable
-fun PropertyNotFoundScreenPreview() {
-    PropertyScreen(-2, ApartmentViewModel())
 }
