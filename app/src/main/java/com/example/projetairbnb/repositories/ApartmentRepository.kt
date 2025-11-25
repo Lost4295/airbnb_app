@@ -1,11 +1,13 @@
 package com.example.projetairbnb.repositories
 
 import androidx.compose.runtime.mutableStateListOf
-import com.example.projetairbnb.models.Apartment
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
+
+//A NE PAS UTILISER  a remplacer par Apartement ENtity Partout
 
 class ApartmentRepository {
-    private val apartments: MutableList<Apartment> = mutableStateListOf(
-        Apartment(
+    private val apartments: MutableList<ApartmentEntity> = mutableStateListOf(
+        ApartmentEntity(
             1,
             "Cozy Apartment in Paris",
             description = "A lovely apartment in the heart of Paris.",
@@ -15,7 +17,7 @@ class ApartmentRepository {
             address = "some address",
             city= "Paris"
         ),
-        Apartment(
+        ApartmentEntity(
             2,
             "Modern Loft in New York",
             description = "A stylish loft in downtown New York.",
@@ -25,7 +27,7 @@ class ApartmentRepository {
             address = "some address",
             city= "New York"
         ),
-        Apartment(
+        ApartmentEntity(
             3,
             "Beach House in Miami",
             description = "A beautiful beach house with ocean views.",
@@ -35,7 +37,7 @@ class ApartmentRepository {
             address = "some address",
             city= "Miami"
         ),
-        Apartment(
+        ApartmentEntity(
             4,
             "Mountain Cabin in Denver",
             description = "A cozy cabin in the mountains.",
@@ -45,7 +47,7 @@ class ApartmentRepository {
             address = "some address",
             city= "Denver"
         ),
-        Apartment(
+        ApartmentEntity(
             5,
             "Luxury Villa in Los Angeles",
             description = "A luxurious villa with a private pool.",
@@ -57,17 +59,16 @@ class ApartmentRepository {
         )
 
     )
+    fun getAllApartments(): List<ApartmentEntity> = apartments.toList()
 
-    fun getAllApartments(): List<Apartment> = apartments.toList()
+    fun getApartmentById(id: Int): ApartmentEntity? = apartments.find { it.id == id }
 
-    fun getApartmentById(id: Int): Apartment? = apartments.find { it.id == id }
-
-    fun addApartment(note: Apartment) = apartments.add(note)
+    fun addApartment(note: ApartmentEntity) = apartments.add(note)
 
 
-    fun deleteApartment(note: Apartment) = apartments.removeAll { it.id == note.id }
+    fun deleteApartment(note: ApartmentEntity) = apartments.removeAll { it.id == note.id }
 
-    fun updateApartment(updatedApartment: Apartment) {
+    fun updateApartment(updatedApartment: ApartmentEntity) {
         val index = apartments.indexOfFirst { it.id == updatedApartment.id }
         if (index != -1) {
             apartments[index] = updatedApartment
