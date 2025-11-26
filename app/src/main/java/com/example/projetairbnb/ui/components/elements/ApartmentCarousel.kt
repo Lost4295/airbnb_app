@@ -19,7 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.projetairbnb.R
-import com.example.projetairbnb.models.Apartment
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
 
 
 data class CarouselItem(
@@ -30,7 +30,7 @@ data class CarouselItem(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ApartmentCarousel(apartment: Apartment) {
+fun ApartmentCarousel(apartment: ApartmentEntity) {
 
 
     val items = remember {
@@ -71,7 +71,7 @@ fun ApartmentCarousel(apartment: Apartment) {
 @Preview
 @Composable
 fun ApartmentCarouselPreview() {
-    val apartment = Apartment(
+    val apartment = ApartmentEntity(
         id = 1,
         title = "Sample Apartment",
         description = "This is a sample description for the apartment.",

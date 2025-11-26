@@ -30,7 +30,7 @@ fun NavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = Destinations.LOGIN
+        startDestination = Destinations.HOMEPAGE
     ) {
         composable(Destinations.LOGIN) { LoginScreen(viewModel,db) }
         composable(Destinations.SIGNUP) { SignupScreen(viewModel,db) }
@@ -48,7 +48,7 @@ fun NavGraph(
             PropertyScreen(
                 id = id,
                 viewModel = viewModel,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
                 db = db,
             )
         }

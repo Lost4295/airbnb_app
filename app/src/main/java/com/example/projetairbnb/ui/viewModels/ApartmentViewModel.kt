@@ -3,6 +3,7 @@ package com.example.projetairbnb.ui.viewModels
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.projetairbnb.R
 import com.example.projetairbnb.bdd.dao.ApartmentDao
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +15,70 @@ class ApartmentViewModel(private val dao: ApartmentDao) : ViewModel() {
     private val _apartments = mutableStateListOf<ApartmentEntity>()
     val apartments = _apartments
 
+    // Hardcoded mock data for testing until database is ready
+    private val mockApartments = listOf(
+        ApartmentEntity(
+            1,
+            "Cozy Apartment in Paris",
+            description = "A lovely apartment in the heart of Paris.",
+            price = 120.0f,
+            rating = 4.5f,
+            images = listOf("terasseappartparis"),
+            address = "123 Rue de Rivoli",
+            city = "Paris"
+        ),
+        ApartmentEntity(
+            2,
+            "Modern Loft in New York",
+            description = "A stylish loft in downtown New York.",
+            price = 200.0f,
+            rating = 4.8f,
+            images = listOf("terasseappartparis"),
+            address = "456 Broadway",
+            city = "New York"
+        ),
+        ApartmentEntity(
+            3,
+            "Beach House in Miami",
+            description = "A beautiful beach house with ocean views.",
+            price = 250.0f,
+            rating = 4.7f,
+            images = listOf("terasseappartparis"),
+            address = "789 Ocean Drive",
+            city = "Miami"
+        ),
+        ApartmentEntity(
+            4,
+            "Mountain Cabin in Denver",
+            description = "A cozy cabin in the mountains.",
+            price = 150.0f,
+            rating = 4.6f,
+            images = listOf("terasseappartparis"),
+            address = "321 Mountain Road",
+            city = "Denver"
+        ),
+        ApartmentEntity(
+            5,
+            "Luxury Villa in Los Angeles",
+            description = "A luxurious villa with a private pool.",
+            price = 300.0f,
+            rating = 4.9f,
+            images = listOf("terasseappartparis"),
+            address = "555 Sunset Blvd",
+            city = "Los Angeles"
+        ),
+        ApartmentEntity(
+            6,
+            "Charming Studio in Paris",
+            description = "A charming studio near the Eiffel Tower.",
+            price = 95.0f,
+            rating = 4.3f,
+            images = listOf("terasseappartparis"),
+            address = "10 Avenue de la Bourdonnais",
+            city = "Paris"
+        )
+    )
+
     init {
         loadApartments()
     }
@@ -23,7 +88,12 @@ class ApartmentViewModel(private val dao: ApartmentDao) : ViewModel() {
             val list = withContext(Dispatchers.IO) {
                 dao.getAll()
             }
-            _apartments.addAll(list)
+            // If database is empty, use mock data for testing
+            if (list.isEmpty()) {
+                _apartments.addAll(mockApartments)
+            } else {
+                _apartments.addAll(list)
+            }
         }
     }
 
