@@ -11,13 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.projetairbnb.ui.models.Apartment
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.elements.ApartmentBox
 
 @Composable
 fun ApartmentList(
     title: String = "Title",
-    apartments: List<Apartment> = listOf(),
+    apartments: List<ApartmentEntity> = listOf(),
     onCLick : (Int) -> Unit
 ){
     Surface(
@@ -63,7 +63,7 @@ fun ApartmentListEmptyPreview() {
 @Composable
 fun ApartmentListPreview() {
     ApartmentList(title = "Liste", onCLick = {_->}, apartments = listOf(
-        Apartment(
+        ApartmentEntity(
             id = 1,
             title = "Beautiful apartment in the city center",
             description = "A lovely apartment located in the heart of the city, close to all amenities.",
@@ -73,7 +73,7 @@ fun ApartmentListPreview() {
             address = "123 Main St, Paris",
             images = listOf()
         ),
-        Apartment(
+        ApartmentEntity(
             id = 2,
             title = "Cozy studio near the beach",
             description = "A small but comfortable studio just a short walk from the beach.",
@@ -83,7 +83,7 @@ fun ApartmentListPreview() {
             address = "456 Beach Rd, Nice",
             images = listOf()
         ),
-        Apartment(
+        ApartmentEntity(
             id = 3,
             title = "Spacious loft with a great view",
             description = "A modern loft with large windows offering stunning views of the city skyline.",

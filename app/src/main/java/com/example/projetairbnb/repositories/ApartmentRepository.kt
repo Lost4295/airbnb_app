@@ -3,6 +3,8 @@ package com.example.projetairbnb.repositories
 import androidx.compose.runtime.mutableStateListOf
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 
+//A NE PAS UTILISER  a remplacer par Apartement ENtity Partout
+
 class ApartmentRepository {
     private val apartments: MutableList<ApartmentEntity> = mutableStateListOf(
         ApartmentEntity(
