@@ -80,7 +80,6 @@ fun ApartmentCarouselPreview() {
         city = "Sample City",
         address = "123 Sample Street",
         createdAt = 0,
-        images = listOf()
     )
     ApartmentCarousel(apartment = apartment)
 }

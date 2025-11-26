@@ -36,7 +36,7 @@ fun ApartmentList(
                 LazyRow {
                     items(apartments.size) {
                         apartments.forEach { elem ->
-                            ApartmentBox(elem, onClick = { onCLick(elem.id) })
+                            ApartmentBox(elem, onClick = { onCLick(elem.id.toInt()) })
                         }
                     }
                 }
@@ -72,7 +72,6 @@ fun ApartmentListPreview() {
             city = "Paris",
             address = "123 Main St, Paris",
             createdAt = 0,
-            images = listOf()
         ),
         ApartmentEntity(
             id = 2,
@@ -83,7 +82,6 @@ fun ApartmentListPreview() {
             city = "Nice",
             address = "456 Beach Rd, Nice",
             createdAt = 0,
-            images = listOf()
         ),
         ApartmentEntity(
             id = 3,
@@ -94,7 +92,6 @@ fun ApartmentListPreview() {
             city = "Lyon",
             address = "789 Skyline Ave, Lyon",
             createdAt = 0,
-            images = listOf()
         ))
     )
 }

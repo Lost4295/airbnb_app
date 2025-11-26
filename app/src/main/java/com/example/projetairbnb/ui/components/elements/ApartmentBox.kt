@@ -30,7 +30,6 @@ fun ApartmentBox(
         city = "City",
         address = "Address",
         createdAt = 0,
-        images = listOf()
     ),
     onClick: () -> Unit = {}
     //will be changed by Id:Int

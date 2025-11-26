@@ -23,7 +23,7 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 
 @Composable
-fun HomepageScreen(viewModel: ApartmentViewModel, db:AppDatabase, onClick: (Int) -> Unit) {
+fun HomepageScreen(viewModel: ApartmentViewModel, onClick: (Int) -> Unit) {
     var value by remember { mutableStateOf("") }
     Scaffold(
         topBar = {

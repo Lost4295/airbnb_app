@@ -27,11 +27,16 @@ class MainActivity : ComponentActivity() {
             .fallbackToDestructiveMigration(true) // ← supprime et recrée la DB si version change 
             .build()
 
-        viewModel = ApartmentViewModel(db.apartmentDao())
+        viewModel = ApartmentViewModel(
+            dao = db.apartmentDao(),
+            apiService = RetrofitInstance.apartmentApi,
+            context = applicationContext
+        )
+
         enableEdgeToEdge()
         setContent {
             ProjetAirBnbTheme {
-                NavGraph(viewModel, db)
+                NavGraph(viewModel)
             }
         }
     }
