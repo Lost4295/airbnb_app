@@ -1,6 +1,7 @@
 package com.example.projetairbnb.ui.components.elements
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,9 +12,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
@@ -29,11 +34,12 @@ fun ApartmentBox(
         rating = 4.98f,
         city = "City",
         address = "Address",
-        images = listOf()
+        images = emptyList()
     ),
     onClick: () -> Unit = {}
-    //will be changed by Id:Int
 ) {
+    val context = LocalContext.current
+
     Surface(modifier = Modifier.padding(15.dp), onClick = onClick) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Surface(
@@ -48,20 +54,49 @@ fun ApartmentBox(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
-                    Text("Image")
+                    if (apartment.images.isNotEmpty()) {
+                        val imageName = apartment.images.first()
+
+                        val resId = remember(imageName) {
+                            context.resources.getIdentifier( // Because its list of string (for later DB)
+                                imageName,
+                                "drawable",
+                                context.packageName
+                            )
+                        }
+
+                        if (resId != 0) {
+                            Image(
+                                painter = painterResource(id = resId),
+                                contentDescription = apartment.title,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Text("Image")
+                        }
+                    } else {
+                        Text("Image")
+                    }
                 }
             }
 
             Text(
-                text = if (apartment.title.length > 20) apartment.title.take(25) + "... - ${apartment.city}" else "${apartment.title} - ${apartment.city}",
+                text = if (apartment.title.length > 20)
+                    apartment.title.take(25) + "... - ${apartment.city}"
+                else
+                    "${apartment.title} - ${apartment.city}",
                 modifier = Modifier.padding(5.dp)
             )
-            Text(text = "120.00 €/night . ⭐ 4.98", modifier = Modifier.padding(5.dp))
+
+            Text(
+                text = "120.00 €/night . ⭐ 4.98",
+                modifier = Modifier.padding(5.dp)
+            )
         }
-
     }
-
 }
+
 
 @Preview
 @Composable
