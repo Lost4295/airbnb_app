@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.projetairbnb.models.Apartment
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.bars.ApartmentTopBar
 import com.example.projetairbnb.ui.components.elements.ApartmentCarousel
 import androidx.room.Database

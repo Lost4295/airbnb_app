@@ -14,10 +14,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.projetairbnb.models.Apartment
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
 
 @Composable
-fun ApartmentBottomBar(apartment: Apartment) {
+fun ApartmentBottomBar(apartment: ApartmentEntity) {
     Surface {
 
      Row(modifier = Modifier
@@ -38,7 +38,7 @@ fun ApartmentBottomBar(apartment: Apartment) {
  @Preview
 @Composable
 fun ApartmentBottomBarPreview() {
-    val apartment = Apartment(
+    val apartment = ApartmentEntity(
         id = 1,
         title = "Cozy Apartment",
         description = "A nice and cozy apartment in the city center.",

@@ -48,15 +48,12 @@ fun HomepageScreen(viewModel: ApartmentViewModel, db:AppDatabase, onClick: (Int)
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            LazyColumn {
-                items(viewModel.apartments.size) {
-                    ApartmentList(
-                        apartments = viewModel.apartments,
-                        onCLick = onClick
-                    )
-                }
-            }
-
+            val filteredApartments = viewModel.filteredApartments(value)
+            ApartmentList(
+                title = if (value.isEmpty()) "All Apartments" else "Results for \"$value\"",
+                apartments = filteredApartments,
+                onCLick = onClick
+            )
         }
     }
 }
