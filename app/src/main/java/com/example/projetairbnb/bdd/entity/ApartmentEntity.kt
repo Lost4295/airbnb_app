@@ -24,6 +24,9 @@ data class ApartmentEntity(
     val city: String,
     @ColumnInfo(name = "price")
     val price: Float,
+    @ColumnInfo(name = "images")
+    @TypeConverters(Converters::class)
+    val images: List<String>,
 
     // Champs pour la synchronisation
     @ColumnInfo(name = "needsSync")
