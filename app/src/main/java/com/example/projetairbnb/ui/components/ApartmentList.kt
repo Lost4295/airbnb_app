@@ -71,6 +71,7 @@ fun ApartmentListPreview() {
             rating = 4.85f,
             city = "Paris",
             address = "123 Main St, Paris",
+            createdAt = 0,
             images = listOf()
         ),
         ApartmentEntity(
@@ -81,6 +82,7 @@ fun ApartmentListPreview() {
             rating = 4.50f,
             city = "Nice",
             address = "456 Beach Rd, Nice",
+            createdAt = 0,
             images = listOf()
         ),
         ApartmentEntity(
@@ -91,6 +93,7 @@ fun ApartmentListPreview() {
             rating = 4.95f,
             city = "Lyon",
             address = "789 Skyline Ave, Lyon",
+            createdAt = 0,
             images = listOf()
         ))
     )

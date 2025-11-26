@@ -29,6 +29,7 @@ fun ApartmentBox(
         rating = 4.98f,
         city = "City",
         address = "Address",
+        createdAt = 0,
         images = listOf()
     ),
     onClick: () -> Unit = {}

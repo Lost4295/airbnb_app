@@ -4,23 +4,23 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 
 @Dao
 interface ApartmentDao {
 
-    @Query("SELECT * FROM ApartmentEntity")
-    fun getAll(): List<ApartmentEntity>
+    @Query("SELECT * FROM appartements")
+    suspend fun getAll(): List<ApartmentEntity>
 
-    @Query("SELECT * FROM ApartmentEntity WHERE id IN (:apartmentEntityIds)")
-    fun loadAllByIds(apartmentEntityIds: IntArray): List<ApartmentEntity>
-
-    @Query("SELECT * FROM ApartmentEntity WHERE title LIKE :title LIMIT 1")
-    fun findByTitle(title: String): ApartmentEntity?
+    @Query("SELECT * FROM appartements WHERE id = :id")
+    suspend fun getById(id: Int): ApartmentEntity?
 
     @Insert
-    fun insertAll(vararg apartments: ApartmentEntity)
+    suspend fun insert(vararg apartments: ApartmentEntity)
 
+    @Update
+    suspend fun update(apartment: ApartmentEntity)
     @Delete
-    fun delete(apartment: ApartmentEntity)
+    suspend fun delete(apartment: ApartmentEntity)
 }

@@ -48,7 +48,7 @@ fun NavGraph(
             PropertyScreen(
                 id = id,
                 viewModel = viewModel,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
                 db = db,
             )
         }

@@ -29,14 +29,14 @@ class ApartmentViewModel(private val dao: ApartmentDao) : ViewModel() {
 
     fun addApartment(apartment: ApartmentEntity) {
         viewModelScope.launch(Dispatchers.IO) {
-            dao.insertAll(apartment)
+            dao.insert(apartment)
             _apartments.add(apartment)
         }
     }
 
     fun updateApartment(apartment: ApartmentEntity) {
         viewModelScope.launch(Dispatchers.IO) {
-            dao.insertAll(apartment)
+            dao.insert(apartment)
             val index = _apartments.indexOfFirst { it.id == apartment.id }
             if (index != -1) {
                 _apartments[index] = apartment

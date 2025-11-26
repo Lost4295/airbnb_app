@@ -1,4 +1,4 @@
-package com.example.projetairbnb.bdd.presets
+package com.example.projetairbnb.bdd
 
 import androidx.room.TypeConverter
 
