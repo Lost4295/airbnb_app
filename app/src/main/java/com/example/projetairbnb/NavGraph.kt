@@ -43,11 +43,12 @@ fun NavGraph(
         composable(
             route = "${Destinations.PROPERTY}/{appartId}",
             arguments = listOf(navArgument(name = "appartId") { type = NavType.IntType })
-        ) { Entry ->
-            val id = Entry.arguments?.getInt("appartId") ?: -1
+        ) { entry ->
+            val id = entry.arguments?.getInt("appartId") ?: -1
             PropertyScreen(
                 id = id,
                 viewModel = viewModel,
+                onBackClick = { navController.popBackStack() }
                 db = db,
             )
         }
