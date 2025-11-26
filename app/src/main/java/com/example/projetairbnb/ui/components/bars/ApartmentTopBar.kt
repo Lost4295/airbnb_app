@@ -1,75 +1,103 @@
 package com.example.projetairbnb.ui.components.bars
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.projetairbnb.R
+import com.example.projetairbnb.ui.theme.AirbnbDarkGray
+import com.example.projetairbnb.ui.theme.AirbnbRed
+import com.example.projetairbnb.ui.theme.AirbnbWhite
 
 @Composable
 fun ApartmentTopBar(
     onBackClick: () -> Unit,
     isFavorited: Boolean,
     showFavourite: Boolean,
-    onClickFavourite: () -> Unit = {}
+    onClickFavourite: () -> Unit = {},
+    onShareClick: () -> Unit = {}
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Surface(
-            modifier = Modifier.fillMaxWidth()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Back button
+        CircleIconButton(
+            onClick = onBackClick
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                BackButton(onBackClick = onBackClick)
-                if (showFavourite) {
-                    Surface (modifier = Modifier.clickable(
-                        onClick = onClickFavourite
-                    )) {
-                        FavouriteButton(isFavorited = isFavorited)
-                    }
-                }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = AirbnbDarkGray,
+                modifier = Modifier.size(20.dp)
+            )
+        }
 
+        // Right side buttons
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            // Share button
+            CircleIconButton(onClick = onShareClick) {
+                Icon(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = "Share",
+                    tint = AirbnbDarkGray,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            // Favorite button
+            if (showFavourite) {
+                CircleIconButton(onClick = onClickFavourite) {
+                    Icon(
+                        imageVector = if (isFavorited) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = if (isFavorited) "Remove from favorites" else "Add to favorites",
+                        tint = if (isFavorited) AirbnbRed else AirbnbDarkGray,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-fun BackButton(onBackClick: () -> Unit) {
-    Image(
-        painterResource(R.drawable.baseline_arrow_back_24),
-        contentDescription = null,
+private fun CircleIconButton(
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Box(
         modifier = Modifier
-            .size(50.dp)
-            .clickable { onBackClick() }
-    )
-}
-
-@Composable
-fun FavouriteButton(isFavorited: Boolean) {
-
-    if (isFavorited) {
-        Image(
-            painterResource(R.drawable.baseline_favorite_24),
-            contentDescription = null,
-            modifier = Modifier.size(50.dp)
-        )
-    } else {
-        Image(
-            painterResource(R.drawable.baseline_favorite_border_24),
-            contentDescription = null,
-            modifier = Modifier.size(50.dp)
-        )
+            .size(36.dp)
+            .shadow(2.dp, CircleShape)
+            .clip(CircleShape)
+            .background(AirbnbWhite)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
     }
 }
 
