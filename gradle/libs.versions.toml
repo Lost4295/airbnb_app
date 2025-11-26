@@ -1,5 +1,6 @@
 [versions]
 agp = "8.13.0"
+datastorePreferences = "1.2.0"
 kotlin = "2.1.0" # important, à ne pas mod sinon ça casse ksp
 coreKtx = "1.17.0"
 junit = "4.13.2"
