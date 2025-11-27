@@ -19,19 +19,19 @@ import com.example.projetairbnb.ui.components.ApartmentList
 import com.example.projetairbnb.ui.components.bars.FilterBar
 import com.example.projetairbnb.ui.components.bars.SearchBar
 import com.example.projetairbnb.ui.components.footer.Footer
-import com.example.projetairbnb.ui.theme.AirbnbLightGray
-import com.example.projetairbnb.ui.theme.AirbnbWhite
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 
 @Composable
 fun HomepageScreen(viewModel: ApartmentViewModel, db: AppDatabase, onClick: (Int) -> Unit) {
     var searchQuery by remember { mutableStateOf("") }
+    val colors = AirbnbTheme.colors
 
     Scaffold(
         topBar = {
             Column(
-                modifier = Modifier.background(AirbnbWhite)
+                modifier = Modifier.background(colors.surface)
             ) {
                 SearchBar(
                     query = searchQuery,
@@ -48,13 +48,13 @@ fun HomepageScreen(viewModel: ApartmentViewModel, db: AppDatabase, onClick: (Int
                 onProfileButton = {}
             )
         },
-        containerColor = AirbnbLightGray
+        containerColor = colors.background
     ) { paddingValues ->
         Surface(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            color = AirbnbWhite
+            color = colors.surface
         ) {
             val filteredApartments = viewModel.filteredApartments(searchQuery)
             ApartmentList(
@@ -70,6 +70,7 @@ fun HomepageScreen(viewModel: ApartmentViewModel, db: AppDatabase, onClick: (Int
 @Composable
 fun HomeScreenPreview() {
     var searchQuery by remember { mutableStateOf("") }
+    val colors = AirbnbTheme.colors
 
     val previewApartments = listOf(
         ApartmentEntity(
@@ -99,7 +100,7 @@ fun HomeScreenPreview() {
     Scaffold(
         topBar = {
             Column(
-                modifier = Modifier.background(AirbnbWhite)
+                modifier = Modifier.background(colors.surface)
             ) {
                 SearchBar(
                     query = searchQuery,
@@ -116,13 +117,13 @@ fun HomeScreenPreview() {
                 onProfileButton = {}
             )
         },
-        containerColor = AirbnbLightGray
+        containerColor = colors.background
     ) { paddingValues ->
         Surface(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            color = AirbnbWhite
+            color = colors.surface
         ) {
             ApartmentList(
                 title = "Explore",

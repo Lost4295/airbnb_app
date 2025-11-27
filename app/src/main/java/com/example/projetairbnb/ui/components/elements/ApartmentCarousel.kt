@@ -28,13 +28,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
-import com.example.projetairbnb.ui.theme.AirbnbDarkGray
-import com.example.projetairbnb.ui.theme.AirbnbLightGray
-import com.example.projetairbnb.ui.theme.AirbnbWhite
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 
 @Composable
 fun ApartmentCarousel(apartment: ApartmentEntity) {
     val context = LocalContext.current
+    val colors = AirbnbTheme.colors
 
     // Get image resource IDs from apartment images list
     val imageResIds = remember(apartment.images) {
@@ -76,7 +75,7 @@ fun ApartmentCarousel(apartment: ApartmentEntity) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(AirbnbLightGray),
+                        .background(colors.divider),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -101,8 +100,8 @@ fun ApartmentCarousel(apartment: ApartmentEntity) {
                             .size(if (pagerState.currentPage == index) 8.dp else 6.dp)
                             .clip(CircleShape)
                             .background(
-                                if (pagerState.currentPage == index) AirbnbWhite
-                                else AirbnbWhite.copy(alpha = 0.5f)
+                                if (pagerState.currentPage == index) Color.White
+                                else Color.White.copy(alpha = 0.5f)
                             )
                     )
                 }
@@ -116,14 +115,14 @@ fun ApartmentCarousel(apartment: ApartmentEntity) {
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
                     .background(
-                        color = AirbnbDarkGray.copy(alpha = 0.7f),
+                        color = Color.Black.copy(alpha = 0.7f),
                         shape = RoundedCornerShape(4.dp)
                     )
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Text(
                     text = "${pagerState.currentPage + 1} / $pageCount",
-                    color = AirbnbWhite,
+                    color = Color.White,
                     fontSize = 12.sp
                 )
             }

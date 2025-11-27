@@ -19,8 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.elements.ApartmentBox
-import com.example.projetairbnb.ui.theme.AirbnbDarkGray
-import com.example.projetairbnb.ui.theme.AirbnbMediumGray
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 
 @Composable
 fun ApartmentList(
@@ -28,6 +27,8 @@ fun ApartmentList(
     apartments: List<ApartmentEntity> = listOf(),
     onCLick: (Int) -> Unit
 ) {
+    val colors = AirbnbTheme.colors
+
     Column(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -36,7 +37,7 @@ fun ApartmentList(
             text = title,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = AirbnbDarkGray,
+            color = colors.textPrimary,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         )
 
@@ -74,13 +75,13 @@ fun ApartmentList(
                         text = "No apartments found",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
-                        color = AirbnbDarkGray,
+                        color = colors.textPrimary,
                         modifier = Modifier.padding(top = 16.dp)
                     )
                     Text(
                         text = "Try adjusting your search",
                         fontSize = 14.sp,
-                        color = AirbnbMediumGray,
+                        color = colors.textSecondary,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }
