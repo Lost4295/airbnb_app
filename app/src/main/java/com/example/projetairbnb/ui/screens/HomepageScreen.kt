@@ -24,7 +24,14 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 
 @Composable
-fun HomepageScreen(viewModel: ApartmentViewModel, db: AppDatabase, onClick: (Int) -> Unit) {
+fun HomepageScreen(
+    viewModel: ApartmentViewModel,
+    db: AppDatabase, onClick: (Int) -> Unit,
+    onSearch: () -> Unit,
+    onRent: () ->Unit,
+    onMessagerie: () ->Unit,
+    onProfile: () ->Unit,
+) {
     var searchQuery by remember { mutableStateOf("") }
     val colors = AirbnbTheme.colors
 
@@ -42,10 +49,10 @@ fun HomepageScreen(viewModel: ApartmentViewModel, db: AppDatabase, onClick: (Int
         },
         bottomBar = {
             Footer(
-                onSearchButton = {},
-                onRentButton = {},
-                onMessagerieButton = {},
-                onProfileButton = {}
+                onSearchButton = onSearch,
+                onRentButton = onRent,
+                onMessagerieButton = onMessagerie,
+                onProfileButton = onProfile
             )
         },
         containerColor = colors.background
