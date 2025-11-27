@@ -9,12 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.projetairbnb.ui.components.elements.FilterButton
-import com.example.projetairbnb.ui.theme.AirbnbWhite
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 
 @Composable
 fun FilterBar() {
     val items = listOf("Filters", "Price", "Type", "Rooms", "More")
-    Surface(color = AirbnbWhite) {
+    val colors = AirbnbTheme.colors
+
+    Surface(color = colors.surface) {
         LazyRow(
             contentPadding = PaddingValues(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)

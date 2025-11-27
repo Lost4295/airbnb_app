@@ -1,5 +1,6 @@
 package com.example.projetairbnb.ui.components.elements
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -35,12 +35,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
-import com.example.projetairbnb.ui.theme.AirbnbDarkGray
-import com.example.projetairbnb.ui.theme.AirbnbGold
-import com.example.projetairbnb.ui.theme.AirbnbLightGray
-import com.example.projetairbnb.ui.theme.AirbnbMediumGray
-import com.example.projetairbnb.ui.theme.AirbnbWhite
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun ApartmentBox(
     apartment: ApartmentEntity = ApartmentEntity(
@@ -56,13 +53,14 @@ fun ApartmentBox(
     onClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val colors = AirbnbTheme.colors
 
     Card(
         modifier = Modifier
             .width(280.dp)
             .padding(8.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = AirbnbWhite),
+        colors = CardDefaults.cardColors(containerColor = colors.card),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         onClick = onClick
     ) {
@@ -73,7 +71,7 @@ fun ApartmentBox(
                     .fillMaxWidth()
                     .height(180.dp)
                     .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                    .background(AirbnbLightGray)
+                    .background(colors.divider)
             ) {
                 if (apartment.images.isNotEmpty()) {
                     val imageName = apartment.images.first()
@@ -93,10 +91,10 @@ fun ApartmentBox(
                             contentScale = ContentScale.Crop
                         )
                     } else {
-                        PlaceholderImage()
+                        PlaceholderImage(colors.divider)
                     }
                 } else {
-                    PlaceholderImage()
+                    PlaceholderImage(colors.divider)
                 }
             }
 
@@ -116,7 +114,7 @@ fun ApartmentBox(
                         text = apartment.city,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AirbnbDarkGray,
+                        color = colors.textPrimary,
                         modifier = Modifier.weight(1f)
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -124,14 +122,14 @@ fun ApartmentBox(
                             imageVector = Icons.Default.Star,
                             contentDescription = "Rating",
                             modifier = Modifier.size(14.dp),
-                            tint = AirbnbGold
+                            tint = colors.gold
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = String.format("%.2f", apartment.rating),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = AirbnbDarkGray
+                            color = colors.textPrimary
                         )
                     }
                 }
@@ -143,7 +141,7 @@ fun ApartmentBox(
                     text = apartment.title,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Normal,
-                    color = AirbnbMediumGray,
+                    color = colors.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -156,13 +154,13 @@ fun ApartmentBox(
                         text = "${apartment.price.toInt()}€",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = AirbnbDarkGray
+                        color = colors.textPrimary
                     )
                     Text(
                         text = " / night",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Normal,
-                        color = AirbnbMediumGray
+                        color = colors.textSecondary
                     )
                 }
             }
@@ -171,11 +169,11 @@ fun ApartmentBox(
 }
 
 @Composable
-private fun PlaceholderImage() {
+private fun PlaceholderImage(backgroundColor: androidx.compose.ui.graphics.Color) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AirbnbLightGray),
+            .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
         Text(

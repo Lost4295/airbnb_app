@@ -20,26 +20,26 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
-import com.example.projetairbnb.ui.theme.AirbnbDarkGray
-import com.example.projetairbnb.ui.theme.AirbnbLightGray
-import com.example.projetairbnb.ui.theme.AirbnbMediumGray
-import com.example.projetairbnb.ui.theme.AirbnbRed
-import com.example.projetairbnb.ui.theme.AirbnbWhite
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 
 @Composable
 fun ApartmentBottomBar(
     apartment: ApartmentEntity,
     onBookClick: () -> Unit = {}
 ) {
+    val colors = AirbnbTheme.colors
+
+    // Keep the bottom bar white even in dark mode for better visibility
     Surface(
-        color = AirbnbWhite,
+        color = Color.White,
         shadowElevation = 8.dp
     ) {
         Column {
             HorizontalDivider(
                 thickness = 1.dp,
-                color = AirbnbLightGray
+                color = Color.LightGray
             )
             Row(
                 modifier = Modifier
@@ -48,7 +48,7 @@ fun ApartmentBottomBar(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Price section
+                // Price section - always dark text on white background
                 Column {
                     Row(
                         verticalAlignment = Alignment.Bottom
@@ -57,18 +57,18 @@ fun ApartmentBottomBar(
                             text = "${apartment.price.toInt()}€",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = AirbnbDarkGray
+                            color = Color(0xFF484848) // Dark gray for visibility on white
                         )
                         Text(
                             text = " / night",
                             fontSize = 14.sp,
-                            color = AirbnbMediumGray
+                            color = Color(0xFF767676) // Medium gray
                         )
                     }
                     Text(
                         text = "Total before taxes",
                         fontSize = 12.sp,
-                        color = AirbnbMediumGray,
+                        color = Color(0xFF767676), // Medium gray
                         textDecoration = TextDecoration.Underline
                     )
                 }
@@ -77,7 +77,7 @@ fun ApartmentBottomBar(
                 Button(
                     onClick = onBookClick,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AirbnbRed
+                        containerColor = colors.primary
                     ),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.height(48.dp)
@@ -86,7 +86,7 @@ fun ApartmentBottomBar(
                         text = "Reserve",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AirbnbWhite,
+                        color = Color.White,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }

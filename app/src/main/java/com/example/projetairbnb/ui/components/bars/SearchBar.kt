@@ -27,24 +27,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.projetairbnb.ui.theme.AirbnbDarkGray
-import com.example.projetairbnb.ui.theme.AirbnbLightGray
-import com.example.projetairbnb.ui.theme.AirbnbMediumGray
-import com.example.projetairbnb.ui.theme.AirbnbRed
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 
 @Composable
 fun SearchBar(
     query: String = "",
     onQueryChange: (String) -> Unit = {},
 ) {
+    val colors = AirbnbTheme.colors
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .height(56.dp)
             .clip(RoundedCornerShape(32.dp))
-            .border(1.dp, Color.LightGray, RoundedCornerShape(32.dp)),
-        color = AirbnbLightGray,
+            .border(1.dp, colors.divider, RoundedCornerShape(32.dp)),
+        color = colors.card,
         shadowElevation = 4.dp,
         shape = RoundedCornerShape(32.dp)
     ) {
@@ -56,22 +55,24 @@ fun SearchBar(
                 imageVector = Icons.Default.Search,
                 contentDescription = "Search Icon",
                 modifier = Modifier.size(24.dp),
-                tint = AirbnbRed
+                tint = colors.primary
             )
             TextField(
                 colors = TextFieldDefaults.colors(
                     unfocusedContainerColor = Color.Transparent,
                     focusedContainerColor = Color.Transparent,
-                    cursorColor = AirbnbRed,
+                    cursorColor = colors.primary,
                     focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedTextColor = colors.textPrimary,
+                    unfocusedTextColor = colors.textPrimary
                 ),
                 value = query,
                 onValueChange = onQueryChange,
                 placeholder = {
                     Text(
                         text = "Where to?",
-                        color = AirbnbMediumGray,
+                        color = colors.textSecondary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
                     )

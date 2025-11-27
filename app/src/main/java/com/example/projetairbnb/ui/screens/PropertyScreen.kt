@@ -40,11 +40,7 @@ import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.bars.ApartmentBottomBar
 import com.example.projetairbnb.ui.components.bars.ApartmentTopBar
 import com.example.projetairbnb.ui.components.elements.ApartmentCarousel
-import com.example.projetairbnb.ui.theme.AirbnbDarkGray
-import com.example.projetairbnb.ui.theme.AirbnbGold
-import com.example.projetairbnb.ui.theme.AirbnbLightGray
-import com.example.projetairbnb.ui.theme.AirbnbMediumGray
-import com.example.projetairbnb.ui.theme.AirbnbWhite
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 @SuppressLint("DefaultLocale")
@@ -57,10 +53,11 @@ fun PropertyScreen(
 ) {
     val apartment = viewModel.apartments.find { it.id == id }
     var isFavorited by remember { mutableStateOf(false) }
+    val colors = AirbnbTheme.colors
 
     Scaffold(
         topBar = {
-            Surface(color = AirbnbWhite) {
+            Surface(color = colors.surface) {
                 if (apartment != null) {
                     ApartmentTopBar(
                         onBackClick = onBackClick,
@@ -79,7 +76,7 @@ fun PropertyScreen(
                 )
             }
         },
-        containerColor = AirbnbWhite
+        containerColor = colors.background
     ) { paddingValues ->
         if (apartment != null) {
             Column(
@@ -99,7 +96,7 @@ fun PropertyScreen(
                         text = apartment.title,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
-                        color = AirbnbDarkGray
+                        color = colors.textPrimary
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -110,13 +107,13 @@ fun PropertyScreen(
                         Icon(
                             imageVector = Icons.Default.LocationOn,
                             contentDescription = "Location",
-                            tint = AirbnbMediumGray,
+                            tint = colors.textSecondary,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "${apartment.address}, ${apartment.city}",
                             fontSize = 14.sp,
-                            color = AirbnbMediumGray,
+                            color = colors.textSecondary,
                             modifier = Modifier.padding(start = 4.dp)
                         )
                     }
@@ -129,26 +126,26 @@ fun PropertyScreen(
                         Icon(
                             imageVector = Icons.Default.Star,
                             contentDescription = "Rating",
-                            tint = AirbnbGold,
+                            tint = colors.gold,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = String.format("%.2f", apartment.rating),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = AirbnbDarkGray,
+                            color = colors.textPrimary,
                             modifier = Modifier.padding(start = 4.dp)
                         )
                         Text(
                             text = " · Superhost",
                             fontSize = 14.sp,
-                            color = AirbnbMediumGray
+                            color = colors.textSecondary
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(thickness = 1.dp, color = AirbnbLightGray)
+                HorizontalDivider(thickness = 1.dp, color = colors.divider)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Row(
@@ -161,7 +158,7 @@ fun PropertyScreen(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(AirbnbLightGray),
+                            .background(colors.divider),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(text = "👤", fontSize = 24.sp)
@@ -172,18 +169,18 @@ fun PropertyScreen(
                             text = "Hosted by John",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = AirbnbDarkGray
+                            color = colors.textPrimary
                         )
                         Text(
                             text = "Superhost · 2 years hosting",
                             fontSize = 14.sp,
-                            color = AirbnbMediumGray
+                            color = colors.textSecondary
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(thickness = 1.dp, color = AirbnbLightGray)
+                HorizontalDivider(thickness = 1.dp, color = colors.divider)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -191,19 +188,19 @@ fun PropertyScreen(
                         text = "About this place",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AirbnbDarkGray
+                        color = colors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = apartment.description,
                         fontSize = 14.sp,
-                        color = AirbnbMediumGray,
+                        color = colors.textSecondary,
                         lineHeight = 22.sp
                     )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider(thickness = 1.dp, color = AirbnbLightGray)
+                HorizontalDivider(thickness = 1.dp, color = colors.divider)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Column(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -211,14 +208,14 @@ fun PropertyScreen(
                         text = "What this place offers",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AirbnbDarkGray
+                        color = colors.textPrimary
                     )
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    AmenityItem(emoji = "📶", text = "Wifi")
-                    AmenityItem(emoji = "🅿️", text = "Free parking")
-                    AmenityItem(emoji = "❄️", text = "Air conditioning")
-                    AmenityItem(emoji = "🍳", text = "Kitchen")
+                    AmenityItem(emoji = "📶", text = "Wifi", textColor = colors.textPrimary)
+                    AmenityItem(emoji = "🅿️", text = "Free parking", textColor = colors.textPrimary)
+                    AmenityItem(emoji = "❄️", text = "Air conditioning", textColor = colors.textPrimary)
+                    AmenityItem(emoji = "🍳", text = "Kitchen", textColor = colors.textPrimary)
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -237,7 +234,7 @@ fun PropertyScreen(
                         text = "Apartment not found",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
-                        color = AirbnbDarkGray
+                        color = colors.textPrimary
                     )
                 }
             }
@@ -246,7 +243,7 @@ fun PropertyScreen(
 }
 
 @Composable
-private fun AmenityItem(emoji: String, text: String) {
+private fun AmenityItem(emoji: String, text: String, textColor: androidx.compose.ui.graphics.Color) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -257,7 +254,7 @@ private fun AmenityItem(emoji: String, text: String) {
         Text(
             text = text,
             fontSize = 14.sp,
-            color = AirbnbDarkGray,
+            color = textColor,
             modifier = Modifier.padding(start = 12.dp)
         )
     }

@@ -11,14 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.projetairbnb.ui.theme.AirbnbDarkGray
-import com.example.projetairbnb.ui.theme.AirbnbMediumGray
-import com.example.projetairbnb.ui.theme.AirbnbWhite
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 
 @Composable
 fun FilterButton(
@@ -26,13 +23,15 @@ fun FilterButton(
     isSelected: Boolean = false,
     onClick: () -> Unit = { }
 ) {
+    val colors = AirbnbTheme.colors
+
     Surface(
         modifier = Modifier
             .padding(horizontal = 4.dp, vertical = 8.dp)
             .height(36.dp),
         shape = RoundedCornerShape(20.dp),
-        color = if (isSelected) AirbnbDarkGray else AirbnbWhite,
-        border = BorderStroke(1.dp, if (isSelected) AirbnbDarkGray else AirbnbMediumGray),
+        color = if (isSelected) colors.textPrimary else colors.card,
+        border = BorderStroke(1.dp, if (isSelected) colors.textPrimary else colors.textSecondary),
         onClick = onClick
     ) {
         Row(
@@ -42,7 +41,7 @@ fun FilterButton(
         ) {
             Text(
                 text = text,
-                color = if (isSelected) AirbnbWhite else AirbnbDarkGray,
+                color = if (isSelected) colors.card else colors.textPrimary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
             )

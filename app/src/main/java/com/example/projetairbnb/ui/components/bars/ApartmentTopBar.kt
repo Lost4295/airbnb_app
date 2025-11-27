@@ -15,7 +15,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,9 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.projetairbnb.ui.theme.AirbnbDarkGray
-import com.example.projetairbnb.ui.theme.AirbnbRed
-import com.example.projetairbnb.ui.theme.AirbnbWhite
+import com.example.projetairbnb.ui.theme.AirbnbTheme
 
 @Composable
 fun ApartmentTopBar(
@@ -35,6 +32,8 @@ fun ApartmentTopBar(
     onClickFavourite: () -> Unit = {},
     onShareClick: () -> Unit = {}
 ) {
+    val colors = AirbnbTheme.colors
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -44,12 +43,14 @@ fun ApartmentTopBar(
     ) {
         // Back button
         CircleIconButton(
-            onClick = onBackClick
+            onClick = onBackClick,
+            backgroundColor = colors.card,
+            iconColor = colors.iconDefault
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = "Back",
-                tint = AirbnbDarkGray,
+                tint = colors.iconDefault,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -59,22 +60,30 @@ fun ApartmentTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // Share button
-            CircleIconButton(onClick = onShareClick) {
+            CircleIconButton(
+                onClick = onShareClick,
+                backgroundColor = colors.card,
+                iconColor = colors.iconDefault
+            ) {
                 Icon(
                     imageVector = Icons.Default.Share,
                     contentDescription = "Share",
-                    tint = AirbnbDarkGray,
+                    tint = colors.iconDefault,
                     modifier = Modifier.size(20.dp)
                 )
             }
 
             // Favorite button
             if (showFavourite) {
-                CircleIconButton(onClick = onClickFavourite) {
+                CircleIconButton(
+                    onClick = onClickFavourite,
+                    backgroundColor = colors.card,
+                    iconColor = if (isFavorited) colors.primary else colors.iconDefault
+                ) {
                     Icon(
                         imageVector = if (isFavorited) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = if (isFavorited) "Remove from favorites" else "Add to favorites",
-                        tint = if (isFavorited) AirbnbRed else AirbnbDarkGray,
+                        tint = if (isFavorited) colors.primary else colors.iconDefault,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -86,6 +95,8 @@ fun ApartmentTopBar(
 @Composable
 private fun CircleIconButton(
     onClick: () -> Unit,
+    backgroundColor: androidx.compose.ui.graphics.Color,
+    iconColor: androidx.compose.ui.graphics.Color,
     content: @Composable () -> Unit
 ) {
     Box(
@@ -93,7 +104,7 @@ private fun CircleIconButton(
             .size(36.dp)
             .shadow(2.dp, CircleShape)
             .clip(CircleShape)
-            .background(AirbnbWhite)
+            .background(backgroundColor)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
