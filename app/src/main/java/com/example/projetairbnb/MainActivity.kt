@@ -6,9 +6,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
+import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.Destinations
 
 
 class MainActivity : ComponentActivity() {
@@ -35,10 +38,11 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
         setContent {
+
             ProjetAirBnbTheme {
                 NavGraph(
-                    viewModel =viewModel,
-                    db = db
+                    viewModel = viewModel,
+                    db = db,
                 )
             }
         }
