@@ -1,41 +1,101 @@
 package com.example.projetairbnb.ui.components.bars
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
+import com.example.projetairbnb.ui.theme.AirbnbDarkGray
+import com.example.projetairbnb.ui.theme.AirbnbLightGray
+import com.example.projetairbnb.ui.theme.AirbnbMediumGray
+import com.example.projetairbnb.ui.theme.AirbnbRed
+import com.example.projetairbnb.ui.theme.AirbnbWhite
 
 @Composable
-fun ApartmentBottomBar(apartment: ApartmentEntity) {
-    Surface {
+fun ApartmentBottomBar(
+    apartment: ApartmentEntity,
+    onBookClick: () -> Unit = {}
+) {
+    Surface(
+        color = AirbnbWhite,
+        shadowElevation = 8.dp
+    ) {
+        Column {
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = AirbnbLightGray
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Price section
+                Column {
+                    Row(
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        Text(
+                            text = "${apartment.price.toInt()}€",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = AirbnbDarkGray
+                        )
+                        Text(
+                            text = " / night",
+                            fontSize = 14.sp,
+                            color = AirbnbMediumGray
+                        )
+                    }
+                    Text(
+                        text = "Total before taxes",
+                        fontSize = 12.sp,
+                        color = AirbnbMediumGray,
+                        textDecoration = TextDecoration.Underline
+                    )
+                }
 
-     Row(modifier = Modifier
-         .fillMaxWidth()
-         .padding(15.dp),
-         horizontalArrangement = Arrangement.SpaceBetween,
-         verticalAlignment = Alignment.CenterVertically){
-         Text(text = "Total : ${apartment.price} €", modifier = Modifier.padding(start = 15.dp), fontWeight = FontWeight.Bold, color = Color.Black)
-         Surface(modifier = Modifier.padding(end = 15.dp), color = Color.Blue, shape = RoundedCornerShape(10.dp)) {
-                Text(text = "Book Now", modifier = Modifier.padding(10.dp), fontWeight = FontWeight.Bold, color = Color.White)
-         }
-     }
+                // Reserve button
+                Button(
+                    onClick = onBookClick,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AirbnbRed
+                    ),
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Text(
+                        text = "Reserve",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AirbnbWhite,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+            }
+        }
     }
-
-
 }
 
- @Preview
+@Preview
 @Composable
 fun ApartmentBottomBarPreview() {
     val apartment = ApartmentEntity(
@@ -46,7 +106,8 @@ fun ApartmentBottomBarPreview() {
         rating = 4.5f,
         city = "Paris",
         address = "123 Main St",
-        createdAt = 0,
+        images = listOf(),
+        createdAt = 1625155200000L
     )
     ApartmentBottomBar(apartment)
- }
+}

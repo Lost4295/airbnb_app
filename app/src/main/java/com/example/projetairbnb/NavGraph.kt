@@ -24,6 +24,7 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 @Composable
 fun NavGraph(
     viewModel: ApartmentViewModel,
+    db: AppDatabase,
 ){
     val navController = rememberNavController()
 
@@ -36,6 +37,7 @@ fun NavGraph(
         composable(Destinations.HOMEPAGE) {
             HomepageScreen(
                 viewModel,
+                db,
                 onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") })
         }
         composable(
@@ -46,7 +48,8 @@ fun NavGraph(
             PropertyScreen(
                 id = id,
                 viewModel = viewModel,
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                db = db,
             )
         }
         composable(Destinations.RENT_1) { Rent1Screen(viewModel) }

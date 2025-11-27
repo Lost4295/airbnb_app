@@ -36,7 +36,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ProjetAirBnbTheme {
-                NavGraph(viewModel)
+                NavGraph(
+                    viewModel =viewModel,
+                    db = db
+                )
             }
         }
     }

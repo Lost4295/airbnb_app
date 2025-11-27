@@ -6,12 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.projetairbnb.R
 import com.example.projetairbnb.bdd.dao.ApartmentDao
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.service.ApartmentService
 import com.example.projetairbnb.utils.NetworkUtils
 import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -23,9 +26,83 @@ class ApartmentViewModel(
     private val context: Context
 ) : ViewModel() {
 
-    // Liste des appartements
     private val _apartments = mutableStateListOf<ApartmentEntity>()
     val apartments = _apartments
+
+    // Hardcoded mock data for testing until database is ready
+    private val mockApartments = listOf(
+        ApartmentEntity(
+            1,
+            "Cozy Apartment in Paris",
+            description = "A lovely apartment in the heart of Paris.",
+            price = 120.0f,
+            rating = 4.5f,
+            images = listOf("terasseappartparis"),
+            address = "123 Rue de Rivoli",
+            city = "Paris",
+            createdAt = System.currentTimeMillis()
+        ),
+        ApartmentEntity(
+            2,
+            "Modern Loft in New York",
+            description = "A stylish loft in downtown New York.",
+            price = 200.0f,
+            rating = 4.8f,
+            images = listOf("terasseappartparis"),
+            address = "456 Broadway",
+            city = "New York",
+            createdAt = System.currentTimeMillis()
+
+        ),
+        ApartmentEntity(
+            3,
+            "Beach House in Miami",
+            description = "A beautiful beach house with ocean views.",
+            price = 250.0f,
+            rating = 4.7f,
+            images = listOf("terasseappartparis"),
+            address = "789 Ocean Drive",
+            city = "Miami",
+            createdAt = System.currentTimeMillis()
+
+        ),
+        ApartmentEntity(
+            4,
+            "Mountain Cabin in Denver",
+            description = "A cozy cabin in the mountains.",
+            price = 150.0f,
+            rating = 4.6f,
+            images = listOf("terasseappartparis"),
+            address = "321 Mountain Road",
+            city = "Denver",
+            createdAt = System.currentTimeMillis()
+
+        ),
+        ApartmentEntity(
+            5,
+            "Luxury Villa in Los Angeles",
+            description = "A luxurious villa with a private pool.",
+            price = 300.0f,
+            rating = 4.9f,
+            images = listOf("terasseappartparis"),
+            address = "555 Sunset Blvd",
+            city = "Los Angeles",
+            createdAt = System.currentTimeMillis()
+
+        ),
+        ApartmentEntity(
+            6,
+            "Charming Studio in Paris",
+            description = "A charming studio near the Eiffel Tower.",
+            price = 95.0f,
+            rating = 4.3f,
+            images = listOf("terasseappartparis"),
+            address = "10 Avenue de la Bourdonnais",
+            city = "Paris",
+            createdAt = System.currentTimeMillis()
+
+        )
+    )
 
     // État de chargement
     private val _isLoading = mutableStateOf(false)
@@ -54,7 +131,6 @@ class ApartmentViewModel(
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
-
             if (hasNetwork()) {
                 // Mode ONLINE : Charger depuis l'API
                 Log.d("LoadApartments", "Mode ONLINE : chargement depuis l'API")
@@ -367,6 +443,14 @@ class ApartmentViewModel(
         viewModelScope.launch {
             val count = dao.getPendingSync().size
             _pendingSyncCount.value = count
+        }
+    }
+    fun filteredApartments(query: String): List<ApartmentEntity> {
+        return if (query.isEmpty()) apartments
+        else apartments.filter {
+            it.title.contains(query, ignoreCase = true) ||
+                    it.description.contains(query, ignoreCase = true) ||
+                    it.city.contains(query, ignoreCase = true)
         }
     }
 

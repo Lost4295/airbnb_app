@@ -2,10 +2,10 @@ package com.example.projetairbnb.ui.screens
 
 import AppDatabase
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
@@ -13,50 +13,55 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.ApartmentList
 import com.example.projetairbnb.ui.components.bars.FilterBar
 import com.example.projetairbnb.ui.components.bars.SearchBar
 import com.example.projetairbnb.ui.components.footer.Footer
+import com.example.projetairbnb.ui.theme.AirbnbLightGray
+import com.example.projetairbnb.ui.theme.AirbnbWhite
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 
 @Composable
-fun HomepageScreen(viewModel: ApartmentViewModel, onClick: (Int) -> Unit) {
-    var value by remember { mutableStateOf("") }
+fun HomepageScreen(viewModel: ApartmentViewModel, db: AppDatabase, onClick: (Int) -> Unit) {
+    var searchQuery by remember { mutableStateOf("") }
+
     Scaffold(
         topBar = {
-            Column {
-                Surface(color = Color.Gray) {
-                    SearchBar(value) { value = it }
-                }
+            Column(
+                modifier = Modifier.background(AirbnbWhite)
+            ) {
+                SearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it }
+                )
                 FilterBar()
             }
         },
-        bottomBar = { Footer(
-            onSearchButton = {},
-            onRentButton = {},
-            onMessagerieButton = {},
-            onProfileButton = {}
-        ) }
-
-    )
-    { paddingValues ->
+        bottomBar = {
+            Footer(
+                onSearchButton = {},
+                onRentButton = {},
+                onMessagerieButton = {},
+                onProfileButton = {}
+            )
+        },
+        containerColor = AirbnbLightGray
+    ) { paddingValues ->
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
+            color = AirbnbWhite
         ) {
-            LazyColumn {
-                items(viewModel.apartments.size) {
-                    ApartmentList(
-                        apartments = viewModel.apartments,
-                        onCLick = onClick
-                    )
-                }
-            }
-
+            val filteredApartments = viewModel.filteredApartments(searchQuery)
+            ApartmentList(
+                title = if (searchQuery.isEmpty()) "Explore" else "Results for \"$searchQuery\"",
+                apartments = filteredApartments,
+                onCLick = onClick
+            )
         }
     }
 }
@@ -64,37 +69,66 @@ fun HomepageScreen(viewModel: ApartmentViewModel, onClick: (Int) -> Unit) {
 @Preview
 @Composable
 fun HomeScreenPreview() {
-    var text by remember { mutableStateOf("Preview") }
+    var searchQuery by remember { mutableStateOf("") }
+
+    val previewApartments = listOf(
+        ApartmentEntity(
+            id = 1,
+            title = "Cozy Apartment in Paris",
+            description = "A lovely apartment",
+            price = 120.0f,
+            rating = 4.5f,
+            images = listOf(),
+            address = "123 Rue de Rivoli",
+            city = "Paris",
+            createdAt = 56265986259
+        ),
+        ApartmentEntity(
+            id = 2,
+            title = "Modern Loft in New York",
+            description = "A stylish loft",
+            price = 200.0f,
+            rating = 4.8f,
+            images = listOf(),
+            address = "456 Broadway",
+            city = "New York",
+            createdAt = 87562598623
+        )
+    )
 
     Scaffold(
         topBar = {
-            Column {
-                Surface(color = Color.Gray) {
-                    SearchBar(text) { text = it }
-
-                }
+            Column(
+                modifier = Modifier.background(AirbnbWhite)
+            ) {
+                SearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it }
+                )
                 FilterBar()
             }
         },
-        bottomBar = { Footer(
-            onSearchButton = {},
-            onRentButton = {},
-            onMessagerieButton = {},
-            onProfileButton = {}
-        ) }
-
-    )
-    { paddingValues ->
+        bottomBar = {
+            Footer(
+                onSearchButton = {},
+                onRentButton = {},
+                onMessagerieButton = {},
+                onProfileButton = {}
+            )
+        },
+        containerColor = AirbnbLightGray
+    ) { paddingValues ->
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
+            color = AirbnbWhite
         ) {
-            LazyColumn {
-                items(6) {
-                    ApartmentList(onCLick = { _ -> })
-                }
-            }
+            ApartmentList(
+                title = "Explore",
+                apartments = previewApartments,
+                onCLick = { }
+            )
         }
     }
 }
