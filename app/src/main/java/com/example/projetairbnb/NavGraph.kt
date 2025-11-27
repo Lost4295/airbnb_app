@@ -27,7 +27,10 @@ fun NavGraph(
     db: AppDatabase,
 ) {
     val navController = rememberNavController()
-
+    val onSearch: () -> Unit = {navController.navigate(Destinations.HOMEPAGE)}
+    val onRent: () -> Unit = {navController.navigate(Destinations.RENT_1)}
+    val onMessagerie: () -> Unit = {navController.navigate(Destinations.MESSAGERIE)}
+    val onProfile: () -> Unit = {navController.navigate(Destinations.PROFILE)}
     NavHost(
         navController = navController,
         startDestination = Destinations.HOMEPAGE
@@ -39,11 +42,11 @@ fun NavGraph(
                 viewModel,
                 db,
                 onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") },
-                onSearch = {},
-                onRent = {},
-                onMessagerie = {},
-                onProfile = {},
-                )
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
         }
         composable(
             route = "${Destinations.PROPERTY}/{appartId}",
@@ -55,13 +58,65 @@ fun NavGraph(
                 viewModel = viewModel,
                 onBackClick = { navController.popBackStack() },
                 db = db,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
             )
         }
-        composable(Destinations.RENT_1) { Rent1Screen(viewModel) }
-        composable(Destinations.RENT_2) { Rent2Screen(viewModel) }
-        composable(Destinations.RENT_3) { Rent3Screen(viewModel) }
-        composable(Destinations.MESSAGERIE) { MessagerieScreen(viewModel) }
-        composable(Destinations.CONVERSATION) { ConversationScreen(viewModel) }
-        composable(Destinations.PROFILE) { ProfileScreen(viewModel) }
+        composable(Destinations.RENT_1) {
+            Rent1Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.RENT_2) {
+            Rent2Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.RENT_3) {
+            Rent3Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.MESSAGERIE) {
+            MessagerieScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.CONVERSATION) {
+            ConversationScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.PROFILE) {
+            ProfileScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
     }
 }

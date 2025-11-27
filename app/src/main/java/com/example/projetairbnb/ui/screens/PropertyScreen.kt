@@ -39,7 +39,10 @@ import androidx.compose.ui.unit.sp
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.bars.ApartmentBottomBar
 import com.example.projetairbnb.ui.components.bars.ApartmentTopBar
+import com.example.projetairbnb.ui.components.bars.FilterBar
+import com.example.projetairbnb.ui.components.bars.SearchBar
 import com.example.projetairbnb.ui.components.elements.ApartmentCarousel
+import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
@@ -49,7 +52,11 @@ fun PropertyScreen(
     id: Int = 0,
     viewModel: ApartmentViewModel,
     db: AppDatabase,
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onSearch: () -> Unit,
+    onRent: () ->Unit,
+    onMessagerie: () ->Unit,
+    onProfile: () ->Unit,
 ) {
     val apartment = viewModel.apartments.find { it.id.toInt() == id }
     var isFavorited by remember { mutableStateOf(false) }
@@ -75,6 +82,12 @@ fun PropertyScreen(
                     onBookClick = { /* TODO: Navigate to booking */ }
                 )
             }
+            Footer(
+                onSearchButton = onSearch,
+                onRentButton = onRent,
+                onMessagerieButton = onMessagerie,
+                onProfileButton = onProfile
+            )
         },
         containerColor = colors.background
     ) { paddingValues ->
