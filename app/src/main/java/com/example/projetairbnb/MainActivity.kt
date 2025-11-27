@@ -14,17 +14,32 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 class MainActivity : ComponentActivity() {
     private lateinit var viewModel: ApartmentViewModel
 
-    private lateinit var db:AppDatabase
+    private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        db = (application as AirbnbBdd).database
 
-        viewModel = ApartmentViewModel(db.apartmentDao())
+        db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "airbnb_database"
+        )
+            .fallbackToDestructiveMigration(true) // ← supprime et recrée la DB si version change 
+            .build()
+
+        viewModel = ApartmentViewModel(
+            dao = db.apartmentDao(),
+            apiService = RetrofitInstance.apartmentApi,
+            context = applicationContext
+        )
+
         enableEdgeToEdge()
         setContent {
             ProjetAirBnbTheme {
-                NavGraph(viewModel,db)
+                NavGraph(
+                    viewModel =viewModel,
+                    db = db
+                )
             }
         }
     }

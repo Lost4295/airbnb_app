@@ -70,7 +70,12 @@ dependencies {
     // Navigation Compose
     implementation(libs.androidx.navigation.compose)
 
+    // Retrofit pour l'API
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+
     // Room
+
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
 

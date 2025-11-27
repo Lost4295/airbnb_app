@@ -106,7 +106,8 @@ fun ApartmentBottomBarPreview() {
         rating = 4.5f,
         city = "Paris",
         address = "123 Main St",
-        images = listOf()
+        images = listOf(),
+        createdAt = 1625155200000L
     )
     ApartmentBottomBar(apartment)
 }

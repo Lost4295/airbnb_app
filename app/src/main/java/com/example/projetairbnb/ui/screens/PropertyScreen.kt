@@ -55,7 +55,7 @@ fun PropertyScreen(
     db: AppDatabase,
     onBackClick: () -> Unit = {}
 ) {
-    val apartment = viewModel.apartments.find { it.id == id }
+    val apartment = viewModel.apartments.find { it.id.toInt() == id }
     var isFavorited by remember { mutableStateOf(false) }
 
     Scaffold(

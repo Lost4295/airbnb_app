@@ -53,7 +53,7 @@ fun ApartmentList(
                     ) {
                         ApartmentBox(
                             apartment = apartment,
-                            onClick = { onCLick(apartment.id) }
+                            onClick = { onCLick(apartment.id.toInt()) }
                         )
                     }
                 }
@@ -110,7 +110,8 @@ fun ApartmentListPreview() {
                 rating = 4.85f,
                 city = "Paris",
                 address = "123 Main St, Paris",
-                images = listOf()
+                images = listOf(),
+                createdAt = 456236
             ),
             ApartmentEntity(
                 id = 2,
@@ -120,7 +121,8 @@ fun ApartmentListPreview() {
                 rating = 4.50f,
                 city = "Nice",
                 address = "456 Beach Rd, Nice",
-                images = listOf()
+                images = listOf(),
+                createdAt = 456236
             )
         )
     )

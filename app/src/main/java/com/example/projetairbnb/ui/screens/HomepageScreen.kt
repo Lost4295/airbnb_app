@@ -1,13 +1,13 @@
 package com.example.projetairbnb.ui.screens
 
 import AppDatabase
+import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,7 +80,8 @@ fun HomeScreenPreview() {
             rating = 4.5f,
             images = listOf(),
             address = "123 Rue de Rivoli",
-            city = "Paris"
+            city = "Paris",
+            createdAt = 56265986259
         ),
         ApartmentEntity(
             id = 2,
@@ -90,7 +91,8 @@ fun HomeScreenPreview() {
             rating = 4.8f,
             images = listOf(),
             address = "456 Broadway",
-            city = "New York"
+            city = "New York",
+            createdAt = 87562598623
         )
     )
 
