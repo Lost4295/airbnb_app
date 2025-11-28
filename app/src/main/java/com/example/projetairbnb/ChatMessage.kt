@@ -1,0 +1,9 @@
+package com.example.projetairbnb
+
+data class ChatMessage(
+    val id: String = "",      // optionnel, l’id du document Firestore
+    val text: String = "",    // le contenu du message
+    val senderId: String = "",// l’identifiant de l’utilisateur qui envoie le message
+    val timestamp: Long = 0L, // la date / heure d’envoi (millis depuis epoch)
+    val senderName: String = "",
+)

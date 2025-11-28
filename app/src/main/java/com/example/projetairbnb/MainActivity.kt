@@ -1,20 +1,23 @@
 package com.example.projetairbnb
 
 import AppDatabase
+import RetrofitInstance
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.room.Room
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.ChatViewModel
 
 
 class MainActivity : ComponentActivity() {
     private lateinit var viewModel: ApartmentViewModel
 
     private lateinit var db: AppDatabase
+
+    private lateinit var chatViewModel: ChatViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,12 +36,15 @@ class MainActivity : ComponentActivity() {
             context = applicationContext
         )
 
+        chatViewModel = ChatViewModel()
+
         enableEdgeToEdge()
         setContent {
             ProjetAirBnbTheme {
                 NavGraph(
                     viewModel =viewModel,
-                    db = db
+                    db = db,
+                    chatViewModel = chatViewModel
                 )
             }
         }

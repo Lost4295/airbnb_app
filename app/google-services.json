@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "675946392456",
+    "project_id": "android-chat-c7cdd",
+    "storage_bucket": "android-chat-c7cdd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:675946392456:android:26bd52e28355ade8dd683d",
+        "android_client_info": {
+          "package_name": "com.example.projetairbnb"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVOOqgEOy9JEV_nxl68Opjdn-9BKGvGRs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

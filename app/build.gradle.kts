@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -89,4 +90,15 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 
     implementation(libs.androidx.datastore.preferences)
+
+
+    implementation("androidx.compose.ui:ui:1.2.1")
+    implementation("androidx.compose.material:material:1.2.1")
+    implementation("androidx.compose.ui:ui-tooling-preview:1.2.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.4.1")
+    implementation("androidx.activity:activity-compose:1.5.1")
+    implementation("com.google.firebase:firebase-firestore-ktx:24.1.2")
+    implementation("com.google.firebase:firebase-auth-ktx:21.0.1")
+    implementation("org.java-websocket:Java-WebSocket:1.5.2")
+// For WebSockets
 }
