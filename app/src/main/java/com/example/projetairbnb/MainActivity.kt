@@ -1,6 +1,5 @@
 package com.example.projetairbnb
 
-import AppDatabase
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,17 +11,14 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 class MainActivity : ComponentActivity() {
     private val viewModel: ApartmentViewModel by viewModels()
-    private lateinit var db: AppDatabase
+
+    private val db = Room.databaseBuilder(
+        applicationContext,
+        AppDatabase::class.java, "airbnb_database"
+    ).build()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        db = Room.databaseBuilder(
-            applicationContext,
-            AppDatabase::class.java,
-            "airbnb_database"
-        ).build()
-
         enableEdgeToEdge()
         setContent {
             ProjetAirBnbTheme {

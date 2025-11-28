@@ -18,7 +18,6 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "API_BASE_URL", "\"https://A_COMPLETER_PLUS_TARD/\"")
     }
 
     buildTypes {
@@ -75,32 +74,7 @@ dependencies {
     testImplementation(libs.androidx.room.testing)
     implementation(libs.androidx.room.paging)
 
-    // Retrofit et conversion Gson
-    implementation(libs.retrofit)
-    implementation(libs.converter.gson)
-
-    // OkHttp
-    implementation(libs.okhttp)
-    implementation(libs.logging.interceptor)
-
-    // GSON
-    implementation(libs.gson)
-
-    // Hilt
-    implementation(libs.hilt.android)
-    kapt(libs.hilt.compiler)
-
-    // Android Security
-    implementation(libs.androidx.security.crypto)
-
-    // Coil
-    implementation(libs.coil.compose)
-
     // Tests dependencies
     testImplementation(libs.junit)
-    testImplementation(libs.mockk)
-    testImplementation(libs.mockwebserver)
-    androidTestImplementation(libs.androidx.runner)
-    androidTestImplementation(libs.androidx.ui.te.st.junit4)
 
 }
