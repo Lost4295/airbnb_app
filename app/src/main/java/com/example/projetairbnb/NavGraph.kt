@@ -25,37 +25,98 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 fun NavGraph(
     viewModel: ApartmentViewModel,
     db: AppDatabase,
-){
+) {
     val navController = rememberNavController()
-
+    val onSearch: () -> Unit = {navController.navigate(Destinations.HOMEPAGE)}
+    val onRent: () -> Unit = {navController.navigate(Destinations.RENT_1)}
+    val onMessagerie: () -> Unit = {navController.navigate(Destinations.MESSAGERIE)}
+    val onProfile: () -> Unit = {navController.navigate(Destinations.PROFILE)}
     NavHost(
         navController = navController,
-        startDestination = Destinations.LOGIN
+        startDestination = Destinations.HOMEPAGE
     ) {
-        composable(Destinations.LOGIN) { LoginScreen(viewModel,db) }
-        composable(Destinations.SIGNUP) { SignupScreen(viewModel,db) }
+        composable(Destinations.LOGIN) { LoginScreen(viewModel) }
+        composable(Destinations.SIGNUP) { SignupScreen(viewModel) }
         composable(Destinations.HOMEPAGE) {
             HomepageScreen(
                 viewModel,
                 db,
-                onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") })
+                onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") },
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
         }
         composable(
             route = "${Destinations.PROPERTY}/{appartId}",
             arguments = listOf(navArgument(name = "appartId") { type = NavType.IntType })
-        ) { Entry ->
-            val id = Entry.arguments?.getInt("appartId") ?: -1
+        ) { entry ->
+            val id = entry.arguments?.getInt("appartId") ?: -1
             PropertyScreen(
                 id = id,
                 viewModel = viewModel,
+                onBackClick = { navController.popBackStack() },
                 db = db,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
             )
         }
-        composable(Destinations.RENT_1) { Rent1Screen(viewModel,db) }
-        composable(Destinations.RENT_2) { Rent2Screen(viewModel,db) }
-        composable(Destinations.RENT_3) { Rent3Screen(viewModel,db) }
-        composable(Destinations.MESSAGERIE) { MessagerieScreen(viewModel,db) }
-        composable(Destinations.CONVERSATION) { ConversationScreen(viewModel,db) }
-        composable(Destinations.PROFILE) { ProfileScreen(viewModel,db) }
+        composable(Destinations.RENT_1) {
+            Rent1Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.RENT_2) {
+            Rent2Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.RENT_3) {
+            Rent3Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.MESSAGERIE) {
+            MessagerieScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.CONVERSATION) {
+            ConversationScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.PROFILE) {
+            ProfileScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
     }
 }

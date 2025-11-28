@@ -1,5 +1,6 @@
 package com.example.projetairbnb
 
+import AppDatabase
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,20 +10,36 @@ import androidx.room.Room
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
-class MainActivity : ComponentActivity() {
-    private val viewModel: ApartmentViewModel by viewModels()
 
-    private val db = Room.databaseBuilder(
-        applicationContext,
-        AppDatabase::class.java, "airbnb_database"
-    ).build()
+class MainActivity : ComponentActivity() {
+    private lateinit var viewModel: ApartmentViewModel
+
+    private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "airbnb_database"
+        )
+            .fallbackToDestructiveMigration(true) // ← supprime et recrée la DB si version change 
+            .build()
+
+        viewModel = ApartmentViewModel(
+            dao = db.apartmentDao(),
+            apiService = RetrofitInstance.apartmentApi,
+            context = applicationContext
+        )
+
         enableEdgeToEdge()
         setContent {
             ProjetAirBnbTheme {
-                NavGraph(viewModel,db)
+                NavGraph(
+                    viewModel =viewModel,
+                    db = db
+                )
             }
         }
     }
