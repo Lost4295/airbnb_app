@@ -20,7 +20,7 @@ import com.example.projetairbnb.ui.screens.SignupScreen
 import com.example.projetairbnb.ui.viewModels.Destinations
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
-import com.google.firebase.auth.FirebaseAuth
+import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
 
 
 @Composable
@@ -28,17 +28,17 @@ fun NavGraph(
     viewModel: ApartmentViewModel,
     chatViewModel: ChatViewModel,
     db: AppDatabase,
+    userViewModel: MessagesUserViewModel,
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = {navController.navigate(Destinations.HOMEPAGE)}
     val onRent: () -> Unit = {navController.navigate(Destinations.RENT_1)}
     val onMessagerie: () -> Unit = {navController.navigate(Destinations.MESSAGERIE)}
     val onProfile: () -> Unit = {navController.navigate(Destinations.PROFILE)}
-    val currentUserId = FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
     NavHost(
         navController = navController,
-        startDestination = Destinations.CONVERSATION
+        startDestination = Destinations.MESSAGERIE
     ) {
         composable(Destinations.LOGIN) { LoginScreen(viewModel) }
         composable(Destinations.SIGNUP) { SignupScreen(viewModel) }
@@ -98,21 +98,23 @@ fun NavGraph(
         }
         composable(Destinations.MESSAGERIE) {
             MessagerieScreen(
-                viewModel,
-                onSearch = onSearch,
-                onRent = onRent,
-                onMessagerie = onMessagerie,
-                onProfile = onProfile,
+                viewModel= userViewModel,
+                id = chatViewModel.myID,
+                onClick = { cid:String,id:String -> navController.navigate("${Destinations.CONVERSATION}/$cid/$id") },
             )
         }
-        composable(Destinations.CONVERSATION) {
+        composable(route= "${Destinations.CONVERSATION}/{conversationId}/{userId}",
+            arguments = listOf(navArgument(name = "userId") { type = NavType.StringType },
+                navArgument("conversationId") { type = NavType.StringType })
+        ) { entry ->
+            val id = entry.arguments?.getString("userId") ?: ""
+            val cid = entry.arguments?.getString("conversationId") ?: ""
             ConversationScreen(
-                onSearch = onSearch,
-                onRent = onRent,
-                onMessagerie = onMessagerie,
-                onProfile = onProfile,
-                viewModel = chatViewModel,
-                currentUserId = currentUserId
+                        otherUserId =id,
+                        conversationId = cid,
+                        viewModel = chatViewModel,
+                        onBack = { navController.popBackStack() },
+                        senderName = chatViewModel.myName
             )
         }
         composable(Destinations.PROFILE) {

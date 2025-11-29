@@ -6,4 +6,5 @@ data class ChatMessage(
     val senderId: String = "",// l’identifiant de l’utilisateur qui envoie le message
     val timestamp: Long = 0L, // la date / heure d’envoi (millis depuis epoch)
     val senderName: String = "",
+    val recieverId: String
 )

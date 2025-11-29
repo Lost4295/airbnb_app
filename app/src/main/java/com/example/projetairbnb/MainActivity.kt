@@ -10,6 +10,7 @@ import androidx.room.Room
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
+import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
 
 
 class MainActivity : ComponentActivity() {
@@ -18,6 +19,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var db: AppDatabase
 
     private lateinit var chatViewModel: ChatViewModel
+    private lateinit var userViewModel: MessagesUserViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,13 +40,21 @@ class MainActivity : ComponentActivity() {
 
         chatViewModel = ChatViewModel()
 
+        userViewModel = MessagesUserViewModel(chatViewModel.myName)
+
+        userViewModel.registerUser(
+            id = chatViewModel.myID,
+            username = chatViewModel.myName
+        )
+
         enableEdgeToEdge()
         setContent {
             ProjetAirBnbTheme {
                 NavGraph(
                     viewModel =viewModel,
                     db = db,
-                    chatViewModel = chatViewModel
+                    chatViewModel = chatViewModel,
+                    userViewModel = userViewModel
                 )
             }
         }
