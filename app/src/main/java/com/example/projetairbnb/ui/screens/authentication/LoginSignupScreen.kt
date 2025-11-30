@@ -25,14 +25,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavHostController
+import com.example.projetairbnb.ui.viewModels.Destinations
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.auth.userProfileChangeRequest
-
+import com.example.projetairbnb.R
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
@@ -75,7 +81,6 @@ fun LoginSignupScreen(
             modifier = Modifier
                 .width(cardWidthDp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White)
                 .pointerInput(Unit) {
                     detectHorizontalDragGestures(
                         onDragStart = { accumulatedDrag = 0f },
@@ -94,7 +99,29 @@ fun LoginSignupScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp)
                 .fillMaxHeight()
         ) {
-            Spacer(modifier = Modifier.weight(0.25f))
+
+            Spacer(modifier = Modifier.weight(0.10f))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.logo),
+                    contentDescription = "Logo",
+                    modifier = Modifier.size(120.dp)
+                )
+
+                Text(
+                    text = "Gimme Dat Bed",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(0.10f))
 
             Row(
                 modifier = Modifier
@@ -104,12 +131,13 @@ fun LoginSignupScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(4.dp),
+                        .padding(4.dp)
+                        .clickableWithoutIndication { isLoginSelected = true },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "LOGIN",
-                        fontSize = 18.sp,
+                        fontSize = if (isLoginSelected) 30.sp else 22.sp,
                         fontWeight = if (isLoginSelected) FontWeight.Bold else FontWeight.Normal,
                         color = tabColor,
                         textDecoration = if (isLoginSelected) TextDecoration.Underline else TextDecoration.None,
@@ -120,12 +148,13 @@ fun LoginSignupScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(4.dp),
+                        .padding(4.dp)
+                        .clickableWithoutIndication { isLoginSelected = false },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "SIGNUP",
-                        fontSize = 18.sp,
+                        fontSize = if (!isLoginSelected) 30.sp else 22.sp,
                         fontWeight = if (!isLoginSelected) FontWeight.Bold else FontWeight.Normal,
                         color = tabColor,
                         textDecoration = if (!isLoginSelected) TextDecoration.Underline else TextDecoration.None,
@@ -150,7 +179,7 @@ fun LoginSignupScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(25.dp))
 
             Box(modifier = Modifier
                 .fillMaxWidth()
@@ -228,7 +257,7 @@ fun LoginSignupScreen(
                                 .addOnCompleteListener { task ->
                                     if (task.isSuccessful) {
                                         Toast.makeText(context, "Login successful!", Toast.LENGTH_SHORT).show()
-                                        navController.navigate("home") {
+                                        navController.navigate(Destinations.HOMEPAGE) {
                                             popUpTo("auth") { inclusive = true }
                                         }
                                     } else {
@@ -253,13 +282,12 @@ fun LoginSignupScreen(
                                             user.updateProfile(profileUpdates)
                                                 .addOnCompleteListener { updateTask ->
                                                     if (updateTask.isSuccessful) {
-                                                        Toast.makeText(context, "Signup successful! Bienvenue $firstname", Toast.LENGTH_SHORT).show()
-                                                        navController.navigate("home") {
+                                                        Toast.makeText(context, "Signup successful! Welcome $firstname", Toast.LENGTH_SHORT).show()
+                                                        navController.navigate(Destinations.HOMEPAGE) {
                                                             popUpTo("auth") { inclusive = true }
                                                         }
                                                     } else {
-                                                        Toast.makeText(context, "Signup créé mais profil non mis à jour", Toast.LENGTH_SHORT).show()
-                                                        navController.navigate("home") {
+                                                        navController.navigate(Destinations.HOMEPAGE) {
                                                             popUpTo("auth") { inclusive = true }
                                                         }
                                                     }
@@ -275,7 +303,8 @@ fun LoginSignupScreen(
                         }
                     },
                     modifier = Modifier
-                        .fillMaxWidth(0.9f)
+                        .fillMaxWidth(0.9f),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
                 ) {
                     Text(
                         text = if (isLoginSelected) "LOGIN" else "SIGNUP",
@@ -283,7 +312,13 @@ fun LoginSignupScreen(
                     )
                 }
             }
-            Spacer(modifier = Modifier.weight(0.05f))
+            Spacer(modifier = Modifier.weight(0.15f))
         }
     }
 }
+
+@Composable
+private fun Modifier.clickableWithoutIndication(onClick: () -> Unit): Modifier =
+    this.then(Modifier.pointerInput(Unit) {
+        detectTapGestures { onClick() }
+    })
