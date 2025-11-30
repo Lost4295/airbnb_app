@@ -93,4 +93,5 @@ dependencies {
 
     // Firebase
     implementation(platform(libs.firebase.bom))
+    implementation("com.google.firebase:firebase-auth-ktx:23.2.1")
 }
