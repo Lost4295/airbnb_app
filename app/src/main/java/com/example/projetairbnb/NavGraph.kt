@@ -2,8 +2,6 @@ package com.example.projetairbnb
 
 import AppDatabase
 import android.util.Log
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -17,12 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.projetairbnb.ui.components.bars.DynamicTopBar
-import com.example.projetairbnb.ui.components.bars.topbars.FilterBar
-import com.example.projetairbnb.ui.components.bars.topbars.SearchBar
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
@@ -36,8 +31,8 @@ import com.example.projetairbnb.ui.screens.Rent3Screen
 import com.example.projetairbnb.ui.screens.SignupScreen
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.AirbnbTheme
-import com.example.projetairbnb.ui.viewModels.Destinations
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.Destinations
 
 
 @Composable
@@ -89,8 +84,6 @@ fun NavGraph(
                 startDestination = Destinations.AUTH
             ) {
                 composable(Destinations.AUTH) { LoginSignupScreen(navController) }
-                composable(Destinations.LOGIN) { LoginScreen(viewModel) }
-                composable(Destinations.SIGNUP) { SignupScreen(viewModel) }
                 composable(Destinations.HOMEPAGE) {
                     HomepageScreen(
                         viewModel,
