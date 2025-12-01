@@ -17,6 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.projetairbnb.ui.components.bars.DynamicFooter
 import com.example.projetairbnb.ui.components.bars.DynamicTopBar
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.screens.ConversationScreen
@@ -64,11 +65,12 @@ fun NavGraph(
             )
         },
         bottomBar = {
-            Footer(
-                onSearchButton = onSearch,
-                onRentButton = onRent,
-                onMessagerieButton = onMessagerie,
-                onProfileButton = onProfile
+            DynamicFooter(
+                navController,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile
             )
         },
         containerColor = colors.background
