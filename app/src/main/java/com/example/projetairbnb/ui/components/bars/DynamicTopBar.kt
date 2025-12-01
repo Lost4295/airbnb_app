@@ -24,45 +24,45 @@ fun DynamicTopBar(navController: NavController,
     val entry by navController.currentBackStackEntryAsState()
     val curDest = entry?.destination?.route
     if (curDest?.isNotEmpty() ?: false) {
-        when (curDest) {
-            Destinations.HOMEPAGE -> HomeTopBar(
+        when {
+            curDest == Destinations.HOMEPAGE -> HomeTopBar(
                 searchQuery = searchQuery,
                 onQueryChange = onQueryChange
             )
-            Destinations.PROPERTY -> ApartmentTopBar(
+            curDest != null && curDest.startsWith(Destinations.PROPERTY) -> ApartmentTopBar(
                 onBackClick =onBackClick ,
                 isFavorited =isFavorited ,
                 showFavourite =showFavourite ,
                 onClickFavourite =onClickFavourite ,
                 onShareClick =onShareClick
             )
-            Destinations.PROFILE -> BaseTopBar(
+            curDest == Destinations.PROFILE -> BaseTopBar(
                 title = "Profile", onBackClick = onBackClick,
                 showBackButton = true,
                 onSettingClick = onSettingClick,
                 showSettingButton = true
             )
-            Destinations.MESSAGERIE -> BaseTopBar(
+            curDest == Destinations.MESSAGERIE -> BaseTopBar(
                 title = "Messages", onBackClick = onBackClick,
                 showBackButton = true,
             )
-            Destinations.RENT_1 -> BaseTopBar(
+            curDest == Destinations.RENT_1 -> BaseTopBar(
                 title = "Create Listing - Step 1", onBackClick = onBackClick,
                 showBackButton = true,
             )
-            Destinations.RENT_2 -> BaseTopBar(
+            curDest == Destinations.RENT_2 -> BaseTopBar(
                 title = "Create Listing - Step 2", onBackClick = onBackClick,
                 showBackButton = true,
             )
-            Destinations.RENT_3 -> BaseTopBar(
+            curDest == Destinations.RENT_3 -> BaseTopBar(
                 title = "Create Listing - Step 3", onBackClick = onBackClick,
                 showBackButton = true,
             )
-            Destinations.LOGIN -> BaseTopBar(
+            curDest == Destinations.LOGIN -> BaseTopBar(
                 title = "Login", onBackClick = onBackClick,
                 showBackButton = false,
             )
-            Destinations.SIGNUP -> BaseTopBar(
+            curDest == Destinations.SIGNUP -> BaseTopBar(
                 title = "Sign Up", onBackClick = onBackClick,
                 showBackButton = false,
             )
