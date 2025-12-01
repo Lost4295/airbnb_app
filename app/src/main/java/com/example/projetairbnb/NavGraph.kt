@@ -1,5 +1,6 @@
 package com.example.projetairbnb
 
+import AppDatabase
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -16,42 +17,106 @@ import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
 import com.example.projetairbnb.ui.screens.Rent3Screen
 import com.example.projetairbnb.ui.screens.SignupScreen
+import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.viewModels.Destinations
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
 
 @Composable
 fun NavGraph(
-    viewModel: ApartmentViewModel
+    viewModel: ApartmentViewModel,
+    db: AppDatabase,
 ) {
     val navController = rememberNavController()
-
+    val onSearch: () -> Unit = {navController.navigate(Destinations.HOMEPAGE)}
+    val onRent: () -> Unit = {navController.navigate(Destinations.RENT_1)}
+    val onMessagerie: () -> Unit = {navController.navigate(Destinations.MESSAGERIE)}
+    val onProfile: () -> Unit = {navController.navigate(Destinations.PROFILE)}
     NavHost(
         navController = navController,
-        startDestination = Destinations.HOMEPAGE
+        startDestination = Destinations.AUTH
     ) {
-        composable(Destinations.LOGIN) { LoginScreen(viewModel) }
-        composable(Destinations.SIGNUP) { SignupScreen(viewModel) }
+        composable(Destinations.AUTH) { LoginSignupScreen(navController) }
         composable(Destinations.HOMEPAGE) {
             HomepageScreen(
                 viewModel,
-                onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") })
+                db,
+                onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") },
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
         }
         composable(
             route = "${Destinations.PROPERTY}/{appartId}",
             arguments = listOf(navArgument(name = "appartId") { type = NavType.IntType })
-        ) { Entry ->
-            val id = Entry.arguments?.getInt("appartId") ?: -1
+        ) { entry ->
+            val id = entry.arguments?.getInt("appartId") ?: -1
             PropertyScreen(
                 id = id,
-                viewModel = viewModel
+                viewModel = viewModel,
+                onBackClick = { navController.popBackStack() },
+                db = db,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
             )
         }
-        composable(Destinations.RENT_1) { Rent1Screen(viewModel) }
-        composable(Destinations.RENT_2) { Rent2Screen(viewModel) }
-        composable(Destinations.RENT_3) { Rent3Screen(viewModel) }
-        composable(Destinations.MESSAGERIE) { MessagerieScreen(viewModel) }
-        composable(Destinations.CONVERSATION) { ConversationScreen(viewModel) }
-        composable(Destinations.PROFILE) { ProfileScreen(viewModel) }
+        composable(Destinations.RENT_1) {
+            Rent1Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.RENT_2) {
+            Rent2Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.RENT_3) {
+            Rent3Screen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.MESSAGERIE) {
+            MessagerieScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.CONVERSATION) {
+            ConversationScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
+        composable(Destinations.PROFILE) {
+            ProfileScreen(
+                viewModel,
+                onSearch = onSearch,
+                onRent = onRent,
+                onMessagerie = onMessagerie,
+                onProfile = onProfile,
+            )
+        }
     }
 }
