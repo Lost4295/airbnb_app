@@ -1,8 +1,7 @@
 package com.example.projetairbnb.ui.viewModels
 
 object Destinations {
-    const val LOGIN = "login"
-    const val SIGNUP = "signup"
+    const val AUTH = "authentication"
     const val HOMEPAGE = "homepage"
     const val PROPERTY = "property"
     const val RENT_1 = "rent_1"
