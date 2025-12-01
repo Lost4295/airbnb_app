@@ -21,7 +21,7 @@ import com.example.projetairbnb.bdd.entity.UserEntity
         LocationEntity::class,
         MessageEntity::class,
         UserEntity::class,
-    ], version = 4
+    ], version = 5
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

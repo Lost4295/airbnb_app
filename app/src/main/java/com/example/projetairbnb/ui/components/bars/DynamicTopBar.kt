@@ -29,7 +29,7 @@ fun DynamicTopBar(navController: NavController,
                 searchQuery = searchQuery,
                 onQueryChange = onQueryChange
             )
-            curDest != null && curDest.startsWith(Destinations.PROPERTY) -> ApartmentTopBar(
+            curDest.startsWith(Destinations.PROPERTY) -> ApartmentTopBar(
                 onBackClick =onBackClick ,
                 isFavorited =isFavorited ,
                 showFavourite =showFavourite ,
@@ -57,14 +57,6 @@ fun DynamicTopBar(navController: NavController,
             curDest == Destinations.RENT_3 -> BaseTopBar(
                 title = "Create Listing - Step 3", onBackClick = onBackClick,
                 showBackButton = true,
-            )
-            curDest == Destinations.LOGIN -> BaseTopBar(
-                title = "Login", onBackClick = onBackClick,
-                showBackButton = false,
-            )
-            curDest == Destinations.SIGNUP -> BaseTopBar(
-                title = "Sign Up", onBackClick = onBackClick,
-                showBackButton = false,
             )
             else -> {}
         }
