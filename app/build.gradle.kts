@@ -100,5 +100,6 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore-ktx:24.1.2")
     implementation("com.google.firebase:firebase-auth-ktx:21.0.1")
     implementation("org.java-websocket:Java-WebSocket:1.5.2")
-// For WebSockets
+
+    implementation("com.google.firebase:firebase-messaging-ktx:23.0.0")
 }
