@@ -17,6 +17,7 @@ import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
 import com.example.projetairbnb.ui.screens.Rent3Screen
 import com.example.projetairbnb.ui.screens.SignupScreen
+import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.viewModels.Destinations
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
@@ -38,10 +39,9 @@ fun NavGraph(
 
     NavHost(
         navController = navController,
-        startDestination = Destinations.MESSAGERIE
+        startDestination = Destinations.AUTH
     ) {
-        composable(Destinations.LOGIN) { LoginScreen(viewModel) }
-        composable(Destinations.SIGNUP) { SignupScreen(viewModel) }
+        composable(Destinations.AUTH) { LoginSignupScreen(navController) }
         composable(Destinations.HOMEPAGE) {
             HomepageScreen(
                 viewModel,
