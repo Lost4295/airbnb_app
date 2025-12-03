@@ -147,10 +147,10 @@ fun NavGraph(
                 }
                 composable(Destinations.PROFILE) {
                     ProfileScreen(
-                        viewModel,
-                        paddingValues = paddingValues
+                        paddingValues = paddingValues,
+                        navController = navController,
 
-                    )
+                        )
 
 
                 }
