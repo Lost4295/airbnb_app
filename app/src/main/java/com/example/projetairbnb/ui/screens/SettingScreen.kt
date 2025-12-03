@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.projetairbnb.ui.components.bars.TopBar
+import com.example.projetairbnb.ui.components.bars.topbars.BaseTopBar
 import com.example.projetairbnb.ui.viewModels.SettingsViewModel
 
 
@@ -28,11 +28,12 @@ fun SettingScreen(
         Column(
             modifier = Modifier.fillMaxSize(),
         ) {
-            TopBar(
+            BaseTopBar(
                 title = "Settings",
                 showBackButton = true,
-                onBackClick = onBack
-            ) { }
+                onBackClick = onBack,
+                showSettingButton = false
+            )
             Spacer(modifier = Modifier.size(50.dp))
 
             Switch(
@@ -54,11 +55,11 @@ fun SettingScreenPreview() {
         Column(
             modifier = Modifier.fillMaxSize(),
         ) {
-            TopBar(
+            BaseTopBar(
                 title = "Settings",
                 showBackButton = true,
                 onBackClick = {  }
-            ) { }
+            )
             Spacer(modifier = Modifier.size(150.dp))
             Switch(
                 checked = false,

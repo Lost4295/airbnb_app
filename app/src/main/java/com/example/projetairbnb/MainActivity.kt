@@ -78,9 +78,6 @@ class MainActivity : ComponentActivity(), LifecycleObserver {
             context = this
         )
 
-
-
-
         enableEdgeToEdge()
         setContent {
             var uid by remember { mutableStateOf<String?>(null) }
