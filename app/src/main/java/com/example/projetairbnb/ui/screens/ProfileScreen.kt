@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -227,12 +228,15 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
             }
 
 
-            // -------------------------------------------------------------------- \\
-            // --- Modal edit personal informations (email, firstname, lastname --- \\
-            // -------------------------------------------------------------------- \\
+            // --------------------------------------------------------------------- \\
+            // --- Modal edit personal informations (email, firstname, lastname) --- \\
+            // --------------------------------------------------------------------- \\
 
 
             if (showInformationModal) {
+
+                var isUpdating by remember { mutableStateOf(false) }
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -355,6 +359,8 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                         val needEmailUpdate = newEmail.isNotEmpty() && newEmail != oldEmail
                                         val needNameUpdate = (newFirstname != oldFirstname) || (newLastname != oldLastname)
 
+                                        isUpdating = true
+
                                         if (!needEmailUpdate && !needNameUpdate) {
                                             return@Button
                                         }
@@ -367,6 +373,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
 
                                             user.updateProfile(profileUpdates).addOnCompleteListener {
                                                 Toast.makeText(context, "Update saved", Toast.LENGTH_SHORT).show()
+                                                isUpdating = false
                                                 showInformationModal = false
                                             }
 
@@ -383,7 +390,14 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
                                 ) {
-                                    Text(text = "Validate")
+                                    if (isUpdating) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else {
+                                        Text(text = "Validate")
+                                    }
                                 }
                             }
                         }
@@ -397,6 +411,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
 
             if (showPasswordConfirmationModal) {
 
+                var isUpdating by remember { mutableStateOf(false) }
                 showInformationModal = false
 
                 Box(
@@ -478,6 +493,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                     onClick = {
                                         val user = Firebase.auth.currentUser!!
                                         val emailCredentials = EmailAuthProvider.getCredential(user.email!!, passwordForReauth)
+                                        isUpdating = true
 
                                         user.reauthenticate(emailCredentials).addOnCompleteListener { rea ->
                                             if (!rea.isSuccessful) {
@@ -486,6 +502,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                                     "Wrong password",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
+                                                isUpdating = false
                                                 return@addOnCompleteListener
                                             }
 
@@ -496,7 +513,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                                         "Mail sent to $editedEmail. Validate it to complete the edit.",
                                                         Toast.LENGTH_LONG
                                                     ).show()
-
+                                                    isUpdating = false
                                                     passwordForReauth = ""
                                                     showPasswordConfirmationModal = false
                                                     showInformationModal = false
@@ -507,6 +524,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                                         "Unable to sent email to $editedEmail",
                                                         Toast.LENGTH_LONG
                                                     ).show()
+                                                    isUpdating = false
                                                 }
                                             Firebase.auth.currentUser?.reload()
                                         }
@@ -517,7 +535,14 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
                                 ) {
-                                    Text("Confirm")
+                                    if (isUpdating) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else {
+                                        Text("Confirm")
+                                    }
                                 }
                             }
                         }
@@ -530,6 +555,9 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
             // -------------------------------------------------------------------- \\
 
             if (showChangePasswordModal) {
+
+                var isUpdating by remember { mutableStateOf(false) }
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -639,7 +667,8 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                         .weight(1f)
                                         .height(36.dp),
                                     shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
+                                    enabled = !isUpdating
                                 ) {
                                     Text("Cancel")
                                 }
@@ -678,6 +707,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                             return@Button
                                         }
 
+                                        isUpdating = true
                                         val hasPasswordProvider = user.providerData.any { it.providerId == "password" }
                                         if (!hasPasswordProvider) {
                                             Toast.makeText(
@@ -685,6 +715,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                                 "Password change are not allowed for this account provider",
                                                 Toast.LENGTH_SHORT
                                             ).show()
+                                            isUpdating = false
                                             return@Button
                                         }
 
@@ -698,6 +729,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                                             "Password updated",
                                                             Toast.LENGTH_SHORT
                                                         ).show()
+                                                        isUpdating = false
                                                         oldPassword = ""
                                                         newPassword = ""
                                                         confirmNewPassword = ""
@@ -709,6 +741,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                                             "Unable to update password",
                                                             Toast.LENGTH_SHORT
                                                         ).show()
+                                                        isUpdating = false
                                                     }
                                             }
                                             .addOnFailureListener {
@@ -717,15 +750,24 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                                     "Reauthentication failed",
                                                     Toast.LENGTH_SHORT
                                                 ).show()
+                                                isUpdating = false
                                             }
                                     },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(36.dp),
                                     shape = RoundedCornerShape(12.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5)),
+                                    enabled = !isUpdating
                                 ) {
-                                    Text("Confirm")
+                                    if (isUpdating) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else {
+                                        Text("Confirm")
+                                    }
                                 }
                             }
                         }
