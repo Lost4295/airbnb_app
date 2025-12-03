@@ -9,14 +9,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
-import com.example.projetairbnb.ui.screens.LoginScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.PropertyScreen
 import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
 import com.example.projetairbnb.ui.screens.Rent3Screen
-import com.example.projetairbnb.ui.screens.SignupScreen
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.viewModels.Destinations
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
@@ -112,6 +110,7 @@ fun NavGraph(
         composable(Destinations.PROFILE) {
             ProfileScreen(
                 viewModel,
+                navController,
                 onSearch = onSearch,
                 onRent = onRent,
                 onMessagerie = onMessagerie,
