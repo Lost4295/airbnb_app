@@ -19,9 +19,10 @@ import com.example.projetairbnb.ui.screens.PropertyScreen
 import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
 import com.example.projetairbnb.ui.screens.Rent3Screen
+import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
+import com.example.projetairbnb.ui.viewModels.Destinations
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
-import com.example.projetairbnb.ui.viewModels.Destinations
 import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
