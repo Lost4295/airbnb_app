@@ -24,7 +24,7 @@ class MessagesUserViewModel(
 
     private val _unreadByUser = MutableStateFlow<Map<String, Int>>(emptyMap())
     val unreadByUser: StateFlow<Map<String, Int>> = _unreadByUser.asStateFlow()
-    private val _unreadMesage = MutableStateFlow<Boolean>(false)
+    private val _unreadMesage = MutableStateFlow(false)
     val unreadMessage: StateFlow<Boolean> = _unreadMesage.asStateFlow()
 
     init {
@@ -48,7 +48,6 @@ class MessagesUserViewModel(
             }
         }
     }
-    private val notifiedMessages = mutableSetOf<String>()
 
     fun observeUnreadMessages() {
         db.collection("messages")
@@ -56,40 +55,14 @@ class MessagesUserViewModel(
             .whereEqualTo("read", false)
             .addSnapshotListener { snapshot, _ ->
                 val map = mutableMapOf<String, Int>()
+                val unread = snapshot?.documents?.isNotEmpty() == true
                 snapshot?.documents?.forEach { doc ->
-                    val id = doc.id
-                    if (notifiedMessages.contains(id)) {
-                        return@forEach
-                    }
                     val senderId = doc.getString("senderId") ?: return@forEach
-                    val se = doc.getString("senderName") ?: "Quelqu'un"
                     map[senderId] = (map[senderId] ?: 0) + 1
-                    Log.d("ChatViewModel", "app is in foreground: ${MainActivity.isVisible}")
-                    if (!MainActivity.isVisible) {
-                        val text = doc.getString("text") ?: ""
-                        val conversationId = doc.getString("conversationId") ?: ""
-                        val recieverId = doc.getString("senderId") ?: ""
-                        NotificationHandler(context).showSimpleNotification(
-                            title = "Nouveau message de $se",
-                            message = text,
-                            recieverId = recieverId,
-                            myId = myID,
-                            conversationId = conversationId,
-                            senderName = se
-                        )
-                        notifiedMessages.add(id)
-
-                    }
+                    Log.d("UnreadMessages", "Sender: $senderId, Count: ${map[senderId]})" )
                 }
+                _unreadMesage.value = unread
                 _unreadByUser.value = map
-                map.forEach {
-                    if (it.value > 0) {
-                        _unreadMesage.value = true
-                        return@forEach
-                    } else {
-                        _unreadMesage.value = false
-                    }
-                }
             }
     }
 

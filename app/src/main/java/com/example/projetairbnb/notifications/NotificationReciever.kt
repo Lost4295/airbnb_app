@@ -67,6 +67,7 @@ class NotificationReceiver : BroadcastReceiver() {
                 }
             }
             val notificationId = intent.getIntExtra("notificationId", -1)
+            Log.d("NotifReply", "Annulation de la notification avec ID: $notificationId")
             if (notificationId != -1) {
                 try {
                     val manager = NotificationManagerCompat.from(context)

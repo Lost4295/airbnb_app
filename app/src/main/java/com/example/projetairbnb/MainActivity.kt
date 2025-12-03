@@ -12,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,6 +115,7 @@ class MainActivity : ComponentActivity(), LifecycleObserver {
                         )
                     )[MessagesUserViewModel::class.java]
                     userViewModel.observeUnreadMessages()
+                    val hasUnread by userViewModel.unreadMessage.collectAsState()
 
 
 
@@ -124,7 +126,8 @@ class MainActivity : ComponentActivity(), LifecycleObserver {
                         userViewModel = userViewModel,
                         uid = uid!!,
                         applicationContext = applicationContext,
-                        myName = name
+                        myName = name,
+                        hasUnread =hasUnread
                     )
                 }
             }

@@ -21,10 +21,12 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         val senderId = remoteMessage.data["senderId"]
 
+        val notifId = System.currentTimeMillis().toInt()
         // Intent vers l'activité de chat
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("senderId", senderId)
+            putExtra("notificationId", notifId)
         }
 
         val pendingIntent = PendingIntent.getActivity(
@@ -45,7 +47,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .build()
 
         val manager = getSystemService(NotificationManager::class.java)
-        manager.notify(System.currentTimeMillis().toInt(), notification)
+        manager.notify(notifId, notification)
     }
 
     override fun onNewToken(token: String) {

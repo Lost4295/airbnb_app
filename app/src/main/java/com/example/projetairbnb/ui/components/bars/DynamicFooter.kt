@@ -13,7 +13,8 @@ fun DynamicFooter(
     onSearch: () -> Unit,
     onRent: () -> Unit,
     onMessagerie: () -> Unit,
-    onProfile: () -> Unit
+    onProfile: () -> Unit,
+    hasUnread: Boolean
 ) {
     val entry by navController.currentBackStackEntryAsState()
     val curDest = entry?.destination?.route
@@ -25,7 +26,8 @@ fun DynamicFooter(
                     onSearchButton = onSearch,
                     onRentButton = onRent,
                     onMessagerieButton = onMessagerie,
-                    onProfileButton = onProfile
+                    onProfileButton = onProfile,
+                    hasUnreadMessages = hasUnread
                 )
         }
     }

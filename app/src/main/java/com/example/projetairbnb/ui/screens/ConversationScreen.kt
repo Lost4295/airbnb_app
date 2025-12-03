@@ -29,7 +29,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.projetairbnb.notifications.NotificationHandler
 import com.example.projetairbnb.ui.components.ChatMessage
-import com.example.projetairbnb.ui.components.bars.TopBar
 import com.example.projetairbnb.ui.components.elements.ChatBubble
 import com.example.projetairbnb.ui.components.elements.TypingIndicator
 import com.example.projetairbnb.ui.components.footer.Footer
@@ -102,70 +101,35 @@ fun ConversationScreen(
 
     val handler = NotificationHandler(context)
 
-    Scaffold(
-        topBar = {
-            Column(
-                modifier = Modifier
-                    .background(colors.surface)
-                    .systemBarsPadding()
-            ) {
-                TopBar(
-                    title = title,
-                    onBackClick = {
-                        messageUserViewModel.markMessagesAsRead(otherUserId)
-                        onBack()
-                    },
-                    showBackButton = true
-                ) {}
-            }
-        },
-        bottomBar = {
-            Footer(
-                onSearchButton = { },
-                onRentButton = { },
-                onMessagerieButton = { },
-                onProfileButton = { }
-            )
-        },
-        containerColor = colors.background
-    ) { paddingValues ->
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            color = colors.surface
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                LazyColumn(modifier = Modifier.weight(1f), state = listState) {
-                    items(messages) { message ->
-                        val isMine = message.senderId == uid
+    Column(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(modifier = Modifier.weight(1f), state = listState) {
+            items(messages) { message ->
+                val isMine = message.senderId == uid
 
-                        ChatBubble(message, isMine)
-                    }
-                }
-                Column(
-                    modifier = Modifier
-                        .padding(8.dp)
-                        .navigationBarsPadding()
-                        .imePadding()
-                ) {
-                    TypingIndicator(title, otherTyping)
-                    Row(modifier = Modifier.padding(3.dp)) {
-                        TextField(
-                            value = messageText,
-                            onValueChange = { messageText = it },
-                            modifier = Modifier.weight(1f),
-                            placeholder = { Text("Type a message...") }
-                        )
-                        Button(onClick = {
-                            viewModel.sendMessage(
-                                messageText, senderName, otherUserId,conversationId
-                            )
-                            messageText = ""
-                        }) {
-                            Text("Send")
-                        }
-                    }
+                ChatBubble(message, isMine)
+            }
+        }
+        Column(
+            modifier = Modifier
+                .padding(8.dp)
+                .navigationBarsPadding()
+                .imePadding()
+        ) {
+            TypingIndicator(title, otherTyping)
+            Row(modifier = Modifier.padding(3.dp)) {
+                TextField(
+                    value = messageText,
+                    onValueChange = { messageText = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text("Type a message...") }
+                )
+                Button(onClick = {
+                    viewModel.sendMessage(
+                        messageText, senderName, otherUserId, conversationId
+                    )
+                    messageText = ""
+                }) {
+                    Text("Send")
                 }
             }
         }
@@ -176,81 +140,56 @@ fun ConversationScreen(
 @Composable
 fun ConversationScreenPreview() {
     val colors = AirbnbTheme.colors
-    Scaffold(
-        topBar = {
+    Surface(
+        modifier = Modifier
+            .fillMaxSize(),
+        color = colors.surface
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(1) {
+                    val isMine = true
+
+                    ChatBubble(
+                        message = ChatMessage(
+                            id = "1",
+                            senderId = "user1",
+                            senderName = "User 1",
+                            text = "Hello!",
+                            timestamp = Timestamp.now(),
+                            recieverId = "ijn"
+                        ),
+                        isMine = isMine
+                    )
+                }
+            }
             Column(
                 modifier = Modifier
-                    .background(colors.surface)
-                    .systemBarsPadding()
+                    .padding(8.dp)
+                    .navigationBarsPadding()
+                    .imePadding()
             ) {
-                TopBar(
-                    title = "Disccussion avec User",
-                    onBackClick = { },
-                    showBackButton = true
-                ) {}
-            }
-        },
-        bottomBar = {
-            Footer(
-                onSearchButton = { },
-                onRentButton = { },
-                onMessagerieButton = { },
-                onProfileButton = { }
-            )
-        },
-        containerColor = colors.background
-    ) { paddingValues ->
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            color = colors.surface
-        ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                LazyColumn(modifier = Modifier.weight(1f)) {
-                    items(1) {
-                        val isMine = true
-
-                        ChatBubble(
-                            message = ChatMessage(
-                                id = "1",
-                                senderId = "user1",
-                                senderName = "User 1",
-                                text = "Hello!",
-                                timestamp = Timestamp.now(),
-                                recieverId = "ijn"
-                            ),
-                            isMine = isMine
-                        )
-                    }
-                }
-                Column(
-                    modifier = Modifier
-                        .padding(8.dp)
-                        .navigationBarsPadding()
-                        .imePadding()
-                ) {
-                    TypingIndicator(
-                        user = "User",
-                        show = true
+                TypingIndicator(
+                    user = "User",
+                    show = true
+                )
+                Row(modifier = Modifier.padding(3.dp)) {
+                    TextField(
+                        value = "",
+                        onValueChange = { },
+                        modifier = Modifier.weight(1f),
+                        placeholder = { Text("Type a message...") }
                     )
-                    Row(modifier = Modifier.padding(3.dp)) {
-                        TextField(
-                            value = "",
-                            onValueChange = { },
-                            modifier = Modifier.weight(1f),
-                            placeholder = { Text("Type a message...") }
-                        )
-                        Button(onClick = {
-                        }) {
-                            Text("Send")
-                        }
+                    Button(onClick = {
+                    }) {
+                        Text("Send")
                     }
                 }
             }
         }
     }
 }
+
 
 
 
