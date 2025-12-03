@@ -1,6 +1,7 @@
 package com.example.projetairbnb.ui.screens
 
-import AppDatabase
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,9 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
@@ -30,8 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +58,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
 
     val colors = AirbnbTheme.colors
     var showInformationModal by remember { mutableStateOf(false) }
+    var showPasswordConfirmationModal by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -86,9 +90,14 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
             val firstName = displayName?.split(" ")?.firstOrNull()
             val lastname = displayName?.split(" ")?.lastOrNull()
             val email = Firebase.auth.currentUser?.email
+
             var editedEmail by remember { mutableStateOf(email ?: "") }
             var editedFirstname by remember { mutableStateOf(firstName ?: "") }
             var editedLastname by remember { mutableStateOf(lastname ?: "") }
+
+            var passwordForReauth by remember { mutableStateOf("") }
+
+            val context = LocalContext.current
 
             Box(
                 modifier = Modifier
@@ -162,7 +171,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
                         ) {
-                            Text(text = "Change information")
+                            Text(text = "Edit informations")
                         }
 
                         Spacer(modifier = Modifier.height(0.dp).weight(0.05f))
@@ -175,7 +184,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
                         ) {
-                            Text(text = "Change password")
+                            Text(text = "Edit password")
                         }
                     }
                 }
@@ -202,6 +211,12 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                     )
                 }
             }
+
+
+            // -------------------------------------------------------------------- \\
+            // --- Modal edit personal informations (email, firstname, lastname --- \\
+            // -------------------------------------------------------------------- \\
+
 
             if (showInformationModal) {
                 Box(
@@ -302,7 +317,41 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                 Spacer(modifier = Modifier.weight(0.05f))
 
                                 Button(
-                                    onClick = { /* validate */ },
+                                    onClick = {
+                                        val user = Firebase.auth.currentUser!!
+                                        val newEmail = editedEmail.trim()
+                                        val newFirstname = editedFirstname.trim()
+                                        val newLastname = editedLastname.trim()
+
+                                        val oldEmail = email
+                                        val oldFirstname = firstName
+                                        val oldLastname = lastname
+
+                                        val needEmailUpdate = newEmail.isNotEmpty() && newEmail != oldEmail
+                                        val needNameUpdate = (newFirstname != oldFirstname) || (newLastname != oldLastname)
+
+                                        if (!needEmailUpdate && !needNameUpdate) {
+                                            return@Button
+                                        }
+
+                                        if (needNameUpdate) {
+                                            val newDisplayName = "$newFirstname $newLastname"
+                                            val profileUpdates = com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                                                .setDisplayName(newDisplayName)
+                                                .build()
+
+                                            user.updateProfile(profileUpdates).addOnCompleteListener {
+                                                Toast.makeText(context, "Update saved", Toast.LENGTH_SHORT).show()
+                                                showInformationModal = false
+                                            }
+
+                                            return@Button
+                                        }
+
+                                        if (needEmailUpdate) {
+                                            showPasswordConfirmationModal = true
+                                        }
+                                    },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(36.dp),
@@ -310,6 +359,135 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
                                 ) {
                                     Text(text = "Validate")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // -------------------------------------------------------------------- \\
+            // -------------- Modal confirm password for edit email --------------- \\
+            // -------------------------------------------------------------------- \\
+
+            if (showPasswordConfirmationModal) {
+
+                showInformationModal = false
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0x80000000))
+                )
+
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth(0.85f)
+                            .padding(12.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFFF6F0E3),
+                        shadowElevation = 8.dp
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "Confirm password",
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Text(text = "Enter your password to confirm email change")
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            BasicTextField(
+                                value = passwordForReauth,
+                                onValueChange = { passwordForReauth = it },
+                                visualTransformation = PasswordVisualTransformation(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFFF0F0F0), RoundedCornerShape(8.dp))
+                                    .padding(12.dp)
+                            )
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Button(
+                                    onClick = {
+                                        showPasswordConfirmationModal = false
+                                        passwordForReauth = ""
+                                        showInformationModal = true
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(36.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                                ) {
+                                    Text("Cancel")
+                                }
+
+                                Spacer(modifier = Modifier.width(10.dp))
+
+                                Button(
+                                    onClick = {
+                                        val user = Firebase.auth.currentUser!!
+                                        val emailCredentials =
+                                            com.google.firebase.auth.EmailAuthProvider.getCredential(
+                                                user.email!!,
+                                                passwordForReauth
+                                            )
+
+                                        user.reauthenticate(emailCredentials).addOnCompleteListener { rea ->
+                                            if (!rea.isSuccessful) {
+                                                Toast.makeText(
+                                                    context,
+                                                    "Wrong password",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                return@addOnCompleteListener
+                                            }
+
+                                            user.verifyBeforeUpdateEmail(editedEmail)
+                                                .addOnSuccessListener {
+                                                    Toast.makeText(
+                                                        context,
+                                                        "Mail sent to $editedEmail. Validate it to complete the edit.",
+                                                        Toast.LENGTH_LONG
+                                                    ).show()
+
+                                                    passwordForReauth = ""
+                                                    showPasswordConfirmationModal = false
+                                                    showInformationModal = false
+                                                }
+                                                .addOnFailureListener { e ->
+                                                    Toast.makeText(
+                                                        context,
+                                                        "Unable to sent email to $editedEmail",
+                                                        Toast.LENGTH_LONG
+                                                    ).show()
+                                                }
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(36.dp),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
+                                ) {
+                                    Text("Confirm")
                                 }
                             }
                         }
