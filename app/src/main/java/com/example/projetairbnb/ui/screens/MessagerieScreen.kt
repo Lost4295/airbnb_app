@@ -13,7 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.projetairbnb.MessageUser
+import com.example.projetairbnb.ui.components.MessageUser
 import com.example.projetairbnb.ui.components.bars.TopBar
 import com.example.projetairbnb.ui.components.elements.UserRow
 import com.example.projetairbnb.ui.components.footer.Footer
@@ -27,7 +27,7 @@ fun MessagerieScreen(
     onClick: (String, String) -> Unit,
 ) {
     val colors = AirbnbTheme.colors
-
+    val hasUnreadMessages by viewModel.unreadMessage.collectAsState()
     Scaffold(
         topBar = {
             Column(
@@ -41,7 +41,8 @@ fun MessagerieScreen(
                 onSearchButton = {},
                 onRentButton = {},
                 onMessagerieButton = {},
-                onProfileButton = {}
+                onProfileButton = {},
+                hasUnreadMessages = hasUnreadMessages
             )
         },
         containerColor = colors.background
@@ -53,11 +54,14 @@ fun MessagerieScreen(
             color = colors.surface
         ) {
             val users by viewModel.users.collectAsState()
+            val unreadByUser by viewModel.unreadByUser.collectAsState()
+
             LazyColumn {
                 items(users) { user ->
                     val cid = listOf(id, user.id).sorted().joinToString("_")
-
-                    UserRow(user, onClick = { onClick(cid, user.id) })
+                    val unreadCount = unreadByUser[user.id] ?: 0
+                    UserRow(user, onClick = { viewModel.markMessagesAsRead(user.id)
+                        onClick(cid, user.id) }, unreadCount)
                 }
             }
         }
@@ -103,7 +107,10 @@ fun MessagerieScreenPreview() {
             )
             LazyColumn {
                 items(users) { user ->
-                    UserRow(user) {}
+                    UserRow(
+                        user, unreadCount = 0,
+                        onClick = { }
+                    )
                 }
             }
         }

@@ -17,9 +17,9 @@ private val DarkColorScheme = darkColorScheme(
     tertiary = AirbnbGreen,
     background = AirbnbDarkBackground,
     surface = AirbnbDarkSurface,
-    onPrimary = AirbnbWhite,
-    onSecondary = AirbnbWhite,
-    onTertiary = AirbnbWhite,
+    onPrimary = AirbnbBlack,
+    onSecondary = AirbnbBlack,
+    onTertiary = AirbnbBlack,
     onBackground = AirbnbDarkTextPrimary,
     onSurface = AirbnbDarkTextPrimary
 )

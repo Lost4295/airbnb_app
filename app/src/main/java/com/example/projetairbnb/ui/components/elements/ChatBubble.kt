@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.projetairbnb.ChatMessage
+import com.example.projetairbnb.ui.components.ChatMessage
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -59,8 +59,10 @@ fun ChatBubble(message: ChatMessage, isMine: Boolean) {
                 )
             }
             if (showDate) {
-                val sdf = SimpleDateFormat("dd/MM/yy, HH:mm", Locale.getDefault())
-                val time = sdf.format(Date(message.timestamp))
+                val time = message.timestamp.toDate().let {
+                    val formatter = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
+                    formatter.format(it)
+                }
                 Text(
                     text = time,
                     color = Color.DarkGray,

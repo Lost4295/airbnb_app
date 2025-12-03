@@ -24,46 +24,47 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.projetairbnb.ChatMessage
+import com.example.projetairbnb.notifications.NotificationHandler
+import com.example.projetairbnb.ui.components.ChatMessage
 import com.example.projetairbnb.ui.components.bars.TopBar
 import com.example.projetairbnb.ui.components.elements.ChatBubble
 import com.example.projetairbnb.ui.components.elements.TypingIndicator
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
+import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
+import com.google.firebase.Firebase
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.SetOptions
-import com.google.firebase.firestore.ktx.firestore
-import com.google.firebase.ktx.Firebase
+import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
 fun ConversationScreen(
-    conversationId:String,
+    conversationId: String,
     otherUserId: String,
     viewModel: ChatViewModel,
-    senderName : String,
-    onBack: () -> Unit
+    senderName: String,
+    onBack: () -> Unit,
+    uid: String,
+    messageUserViewModel: MessagesUserViewModel
 ) {
 
     var typingJob by remember { mutableStateOf<Job?>(null) }
 
-    viewModel.getMessages(otherUserId)
-    val messages = viewModel.messages.collectAsState().value
+
     var messageText by remember { mutableStateOf("") }
     val colors = AirbnbTheme.colors
     val listState = rememberLazyListState()
     val otherTyping by viewModel.otherUserTyping.collectAsState()
     val usernames = viewModel.usernames.collectAsState().value
     val title = usernames[otherUserId] ?: "Loading..."
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.size - 1)
-        }
-    }
+
     LaunchedEffect(messageText) {
         typingJob?.cancel()
         val isTyping = messageText.isNotEmpty()
@@ -74,7 +75,7 @@ fun ConversationScreen(
             .collection("conversations")
             .document(conversationId)
             .collection("typing")
-            .document(viewModel.myID)
+            .document(uid)
             .set(data, SetOptions.merge())
         typingJob = launch {
             delay(1000)
@@ -82,15 +83,25 @@ fun ConversationScreen(
                 .collection("conversations")
                 .document(conversationId)
                 .collection("typing")
-                .document(viewModel.myID)
+                .document(uid)
                 .set(mapOf("isTyping" to false), SetOptions.merge())
         }
     }
     LaunchedEffect(otherUserId) {
         viewModel.getMessages(otherUserId)
-        viewModel.observeOtherUserTyping(conversationId,otherUserId)
+        viewModel.observeOtherUserTyping(conversationId, otherUserId)
         viewModel.loadName(otherUserId)
     }
+    val messages = viewModel.messages.collectAsState().value
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(messages.size - 1)
+        }
+    }
+    val context = LocalContext.current
+
+    val handler = NotificationHandler(context)
+
     Scaffold(
         topBar = {
             Column(
@@ -100,7 +111,10 @@ fun ConversationScreen(
             ) {
                 TopBar(
                     title = title,
-                    onBackClick = onBack,
+                    onBackClick = {
+                        messageUserViewModel.markMessagesAsRead(otherUserId)
+                        onBack()
+                    },
                     showBackButton = true
                 ) {}
             }
@@ -124,16 +138,18 @@ fun ConversationScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(modifier = Modifier.weight(1f), state = listState) {
                     items(messages) { message ->
-                        val isMine = message.senderId == viewModel.myID
+                        val isMine = message.senderId == uid
 
                         ChatBubble(message, isMine)
                     }
                 }
-                Column(modifier = Modifier
-                    .padding(8.dp)
-                    .navigationBarsPadding()
-                    .imePadding()) {
-                        TypingIndicator(title, otherTyping)
+                Column(
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .navigationBarsPadding()
+                        .imePadding()
+                ) {
+                    TypingIndicator(title, otherTyping)
                     Row(modifier = Modifier.padding(3.dp)) {
                         TextField(
                             value = messageText,
@@ -142,7 +158,9 @@ fun ConversationScreen(
                             placeholder = { Text("Type a message...") }
                         )
                         Button(onClick = {
-                            viewModel.sendMessage(messageText, senderName, otherUserId)
+                            viewModel.sendMessage(
+                                messageText, senderName, otherUserId,conversationId
+                            )
                             messageText = ""
                         }) {
                             Text("Send")
@@ -153,6 +171,7 @@ fun ConversationScreen(
         }
     }
 }
+
 @Preview
 @Composable
 fun ConversationScreenPreview() {
@@ -198,17 +217,19 @@ fun ConversationScreenPreview() {
                                 senderId = "user1",
                                 senderName = "User 1",
                                 text = "Hello!",
-                                timestamp = System.currentTimeMillis(),
+                                timestamp = Timestamp.now(),
                                 recieverId = "ijn"
                             ),
                             isMine = isMine
                         )
                     }
                 }
-                Column(modifier = Modifier
-                    .padding(8.dp)
-                    .navigationBarsPadding()
-                    .imePadding()) {
+                Column(
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .navigationBarsPadding()
+                        .imePadding()
+                ) {
                     TypingIndicator(
                         user = "User",
                         show = true
