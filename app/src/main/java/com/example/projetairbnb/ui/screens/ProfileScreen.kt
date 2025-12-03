@@ -18,9 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,14 +29,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -96,15 +99,15 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
             val lastname = displayName?.split(" ")?.lastOrNull()
             val email = Firebase.auth.currentUser?.email
 
-            var editedEmail by remember { mutableStateOf(email ?: "") }
-            var editedFirstname by remember { mutableStateOf(firstName ?: "") }
-            var editedLastname by remember { mutableStateOf(lastname ?: "") }
+            var editedEmail by rememberSaveable { mutableStateOf(email ?: "") }
+            var editedFirstname by rememberSaveable { mutableStateOf(firstName ?: "") }
+            var editedLastname by rememberSaveable { mutableStateOf(lastname ?: "") }
 
-            var oldPassword by remember { mutableStateOf("") }
-            var newPassword by remember { mutableStateOf("") }
-            var confirmNewPassword by remember { mutableStateOf("") }
+            var oldPassword by rememberSaveable { mutableStateOf("") }
+            var newPassword by rememberSaveable { mutableStateOf("") }
+            var confirmNewPassword by rememberSaveable { mutableStateOf("") }
 
-            var passwordForReauth by remember { mutableStateOf("") }
+            var passwordForReauth by rememberSaveable { mutableStateOf("") }
 
             val context = LocalContext.current
 
@@ -204,7 +207,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                     onClick = {
                         Firebase.auth.signOut()
                         navController.navigate(Destinations.AUTH) {
-                            popUpTo("auth") { inclusive = true }
+                            popUpTo(navController.graph.startDestinationId) { inclusive = true }
                         }
                     },
                     modifier = Modifier
@@ -279,38 +282,44 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                     horizontalAlignment = Alignment.Start
                                 ) {
 
-                                    Text(text = "Email", fontSize = 22.sp)
-                                    BasicTextField(
+                                    OutlinedTextField(
                                         value = editedEmail,
                                         onValueChange = { editedEmail = it },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(Color.White, RoundedCornerShape(8.dp))
-                                            .padding(12.dp)
+                                        label = { Text("Email") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions.Default.copy(
+                                            keyboardType = KeyboardType.Email,
+                                            imeAction = ImeAction.Next
+                                        )
                                     )
 
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Spacer(modifier = Modifier.height(25.dp))
 
-                                    Text(text = "Firstname", fontSize = 22.sp)
-                                    BasicTextField(
+                                    OutlinedTextField(
                                         value = editedFirstname,
                                         onValueChange = { editedFirstname = it },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(Color.White, RoundedCornerShape(8.dp))
-                                            .padding(12.dp)
+                                        label = { Text("Firstname") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions.Default.copy(
+                                            keyboardType = KeyboardType.Text,
+                                            imeAction = ImeAction.Next
+                                        )
                                     )
 
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Spacer(modifier = Modifier.height(25.dp))
 
-                                    Text(text = "Lastname", fontSize = 22.sp)
-                                    BasicTextField(
+                                    OutlinedTextField(
                                         value = editedLastname,
                                         onValueChange = {editedLastname = it },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(Color.White, RoundedCornerShape(8.dp))
-                                            .padding(12.dp)
+                                        label = { Text("Lastname") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions.Default.copy(
+                                            keyboardType = KeyboardType.Text,
+                                            imeAction = ImeAction.Next
+                                        )
                                     )
                                 }
                             }
@@ -429,14 +438,17 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
 
                             Spacer(modifier = Modifier.height(10.dp))
 
-                            BasicTextField(
+                            OutlinedTextField(
                                 value = passwordForReauth,
                                 onValueChange = { passwordForReauth = it },
+                                label = { Text("Current password") },
+                                singleLine = true,
                                 visualTransformation = PasswordVisualTransformation(),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(Color(0xFFF0F0F0), RoundedCornerShape(8.dp))
-                                    .padding(12.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                keyboardOptions = KeyboardOptions.Default.copy(
+                                    keyboardType = KeyboardType.Text,
+                                    imeAction = ImeAction.Next
+                                )
                             )
 
                             Spacer(modifier = Modifier.height(20.dp))
@@ -496,6 +508,7 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                                         Toast.LENGTH_LONG
                                                     ).show()
                                                 }
+                                            Firebase.auth.currentUser?.reload()
                                         }
                                     },
                                     modifier = Modifier
@@ -566,49 +579,50 @@ fun ProfileScreen(viewModel: ApartmentViewModel,
                                     horizontalAlignment = Alignment.Start
                                 ) {
 
-                                    Text(text = "Current password", fontSize = 22.sp)
-                                    BasicTextField(
+                                    OutlinedTextField(
                                         value = oldPassword,
                                         onValueChange = { oldPassword = it },
-                                        visualTransformation = PasswordVisualTransformation(),
+                                        label = { Text("Current password") },
                                         singleLine = true,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(Color.White, RoundedCornerShape(8.dp))
-                                            .padding(12.dp)
+                                        visualTransformation = PasswordVisualTransformation(),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions.Default.copy(
+                                            keyboardType = KeyboardType.Text,
+                                            imeAction = ImeAction.Next
+                                        )
                                     )
 
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Spacer(modifier = Modifier.height(25.dp))
 
-                                    Text(text = "New password", fontSize = 22.sp)
-                                    BasicTextField(
+                                    OutlinedTextField(
                                         value = newPassword,
                                         onValueChange = { newPassword = it },
-                                        visualTransformation = PasswordVisualTransformation(),
+                                        label = { Text("New password") },
                                         singleLine = true,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(Color.White, RoundedCornerShape(8.dp))
-                                            .padding(12.dp)
+                                        visualTransformation = PasswordVisualTransformation(),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions.Default.copy(
+                                            keyboardType = KeyboardType.Text,
+                                            imeAction = ImeAction.Next
+                                        )
                                     )
 
-                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Spacer(modifier = Modifier.height(25.dp))
 
-                                    Text(text = "Confirm new password", fontSize = 22.sp)
-                                    BasicTextField(
+                                    OutlinedTextField(
                                         value = confirmNewPassword,
                                         onValueChange = { confirmNewPassword = it },
-                                        visualTransformation = PasswordVisualTransformation(),
+                                        label = { Text("Confirm new password") },
                                         singleLine = true,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .background(Color.White, RoundedCornerShape(8.dp))
-                                            .padding(12.dp)
+                                        visualTransformation = PasswordVisualTransformation(),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        keyboardOptions = KeyboardOptions.Default.copy(
+                                            keyboardType = KeyboardType.Text,
+                                            imeAction = ImeAction.Next
+                                        )
                                     )
                                 }
                             }
-
-                            Spacer(modifier = Modifier.height(8.dp))
 
                             Row(
                                 modifier = Modifier
