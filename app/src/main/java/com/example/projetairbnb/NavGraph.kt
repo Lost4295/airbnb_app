@@ -22,14 +22,12 @@ import com.example.projetairbnb.ui.components.bars.DynamicTopBar
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
-import com.example.projetairbnb.ui.screens.LoginScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.PropertyScreen
 import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
 import com.example.projetairbnb.ui.screens.Rent3Screen
-import com.example.projetairbnb.ui.screens.SignupScreen
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
