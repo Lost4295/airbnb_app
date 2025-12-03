@@ -1,4 +1,4 @@
-package com.example.projetairbnb.ui.components.bars
+package com.example.projetairbnb.ui.components.bars.topbars
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -22,15 +22,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun TopBar(
+fun BaseTopBar(
     title: String = "",
     showBackButton: Boolean = false,
     onBackClick: () -> Unit,
-    onSettingClick: () -> Unit
+    onSettingClick: () -> Unit = {},
+    showSettingButton: Boolean = false,
 ) {
     Surface {
         Row(
-            modifier = Modifier.fillMaxWidth().height(64.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -40,7 +43,7 @@ fun TopBar(
                     IconButton(onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Settings"
+                            contentDescription = "Retour"
                         )
                     }
                 } else {
@@ -50,9 +53,14 @@ fun TopBar(
 
                 Text(title, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             }
-            IconButton(onSettingClick) {
-                Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Settings")
+            if (showSettingButton) {
 
+                IconButton(onSettingClick) {
+                    Icon(imageVector = Icons.Default.MoreVert, contentDescription = "Settings")
+
+                }
+            } else {
+                Spacer(modifier = Modifier.width(48.dp))
             }
 
         }
@@ -60,11 +68,10 @@ fun TopBar(
 }
 
 
-
 @Preview
 @Composable
 fun TopBarPreview() {
-    TopBar(
+    BaseTopBar(
         "Just Do It !",
         showBackButton = true,
         onBackClick = {},

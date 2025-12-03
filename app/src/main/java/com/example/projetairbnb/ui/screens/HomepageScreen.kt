@@ -16,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.ApartmentList
-import com.example.projetairbnb.ui.components.bars.FilterBar
-import com.example.projetairbnb.ui.components.bars.SearchBar
+import com.example.projetairbnb.ui.components.bars.topbars.FilterBar
+import com.example.projetairbnb.ui.components.bars.topbars.SearchBar
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
@@ -27,50 +27,14 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 fun HomepageScreen(
     viewModel: ApartmentViewModel,
     db: AppDatabase, onClick: (Int) -> Unit,
-    onSearch: () -> Unit,
-    onRent: () ->Unit,
-    onMessagerie: () ->Unit,
-    onProfile: () ->Unit,
+    searchQuery: String
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    val colors = AirbnbTheme.colors
-
-    Scaffold(
-        topBar = {
-            Column(
-                modifier = Modifier.background(colors.surface)
-            ) {
-                SearchBar(
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it }
-                )
-                FilterBar()
-            }
-        },
-        bottomBar = {
-            Footer(
-                onSearchButton = onSearch,
-                onRentButton = onRent,
-                onMessagerieButton = onMessagerie,
-                onProfileButton = onProfile
-            )
-        },
-        containerColor = colors.background
-    ) { paddingValues ->
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            color = colors.surface
-        ) {
-            val filteredApartments = viewModel.filteredApartments(searchQuery)
-            ApartmentList(
-                title = if (searchQuery.isEmpty()) "Explore" else "Results for \"$searchQuery\"",
-                apartments = filteredApartments,
-                onCLick = onClick
-            )
-        }
-    }
+    val filteredApartments = viewModel.filteredApartments(searchQuery)
+    ApartmentList(
+        title = if (searchQuery.isEmpty()) "Explore" else "Results for \"$searchQuery\"",
+        apartments = filteredApartments,
+        onCLick = onClick
+    )
 }
 
 @Preview

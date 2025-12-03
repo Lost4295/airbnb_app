@@ -1,4 +1,4 @@
-package com.example.projetairbnb.ui.components.bars
+package com.example.projetairbnb.ui.components.bars.topbars
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

@@ -1,4 +1,4 @@
-package com.example.projetairbnb.ui.components.bars
+package com.example.projetairbnb.ui.components.bars.topbars
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,9 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.projetairbnb.ui.theme.AirbnbTheme
+import com.example.projetairbnb.ui.theme.AirbnbTheme.colors
 
 @Composable
 fun ApartmentTopBar(
@@ -32,7 +34,6 @@ fun ApartmentTopBar(
     onClickFavourite: () -> Unit = {},
     onShareClick: () -> Unit = {}
 ) {
-    val colors = AirbnbTheme.colors
 
     Row(
         modifier = Modifier
@@ -95,8 +96,8 @@ fun ApartmentTopBar(
 @Composable
 private fun CircleIconButton(
     onClick: () -> Unit,
-    backgroundColor: androidx.compose.ui.graphics.Color,
-    iconColor: androidx.compose.ui.graphics.Color,
+    backgroundColor: Color,
+    iconColor: Color,
     content: @Composable () -> Unit
 ) {
     Box(
