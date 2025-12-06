@@ -1,47 +1,48 @@
 package com.example.projetairbnb
 
+import AppDatabase
+import RetrofitInstance
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.room.Room
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
+import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.google.firebase.FirebaseApp
+
 
 class MainActivity : ComponentActivity() {
+    private lateinit var viewModel: ApartmentViewModel
+
+    private lateinit var db: AppDatabase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        FirebaseApp.initializeApp(this)
+
+        db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "airbnb_database"
+        )
+            .fallbackToDestructiveMigration(true) // ← supprime et recrée la DB si version change 
+            .build()
+
+        viewModel = ApartmentViewModel(
+            dao = db.apartmentDao(),
+            apiService = RetrofitInstance.apartmentApi,
+            context = applicationContext
+        )
+
         enableEdgeToEdge()
         setContent {
             ProjetAirBnbTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                NavGraph(
+                    viewModel = viewModel,
+                    db = db
+                )
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ProjetAirBnbTheme {
-        Greeting("Android")
     }
 }

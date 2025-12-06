@@ -1,0 +1,17 @@
+package com.example.projetairbnb.bdd.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "conversations")
+data class ConversationEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    @ColumnInfo(name = "user1_id")
+    val user1Id: Int?,
+    @ColumnInfo(name = "user2_id")
+    val user2Id: Int?,
+    @ColumnInfo(name = "last_message")
+    val lastMessageId: Int
+)

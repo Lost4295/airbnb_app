@@ -1,0 +1,37 @@
+import com.example.projetairbnb.service.ApartmentService
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+
+object RetrofitInstance {
+    private const val BASE_URL = "https://decee2474ce7.ngrok-free.app/"
+
+    private val retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(createOkHttpClient()) // Client HTTP avec timeouts
+            .build()
+    }
+
+    private fun createOkHttpClient(): OkHttpClient {
+        return OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                val request = chain.request().newBuilder()
+                    // .addHeader("Authorization", "Bearer YOUR_TOKEN")
+                    .addHeader("Content-Type", "application/json")
+                    .build()
+                chain.proceed(request)
+            }
+            .build()
+    }
+
+    val apartmentApi: ApartmentService by lazy {
+        retrofit.create(ApartmentService::class.java)
+    }
+}
