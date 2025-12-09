@@ -123,7 +123,6 @@ fun ConversationScreen(
             listState.animateScrollToItem(messages.size - 1)
         }
     }
-    val context = LocalContext.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(modifier = Modifier.weight(1f), state = listState) {

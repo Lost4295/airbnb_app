@@ -38,11 +38,9 @@ class ChatViewModel(
     val messages: StateFlow<List<ChatMessage>> = _conversationMessages
 
     init {
-        chatRepository.registerUser(myName, myID)
+        registerUser()
         viewModelScope.launch {
-        chatRepository.observeUsers(myName).collect {
-            _users.value = it
-        }
+            observeUsers()
             chatRepository.initChat().collect { messages ->
                 Log.d("ChatViewModel", "New messages received: ${messages.size}")
                 _allMessages.value = messages

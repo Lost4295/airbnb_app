@@ -1,139 +1,264 @@
 package com.example.projetairbnb.viewModels
 
+import com.example.projetairbnb.repositories.ChatInterface
+import com.example.projetairbnb.repositories.NoNetworkException
+import com.example.projetairbnb.ui.components.ChatMessage
+import com.example.projetairbnb.ui.components.MessageUser
+import com.google.firebase.Timestamp
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import org.junit.Test
 import kotlinx.coroutines.test.runTest
+import kotlin.reflect.KClass
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 
+class FailingChatRepository : ChatInterface {
+    override suspend fun sendMessage(
+        text: String,
+        senderName: String,
+        recieverId: String?,
+        conversationId: String,
+        myID: String
+    ) = throw NoNetworkException("No Network.")
 
+    override fun markMessagesAsRead(senderId: String, recieverId: String) =
+        throw NoNetworkException("No Network.")
+
+    override fun registerUser(username: String, myID: String) =
+        throw NoNetworkException("No Network.")
+
+    override fun initChat(): Flow<List<ChatMessage>> = throw NoNetworkException("No Network.")
+
+    override suspend fun observeUnreadMessages(recieverId: String): Flow<Map<String, Int>> =
+        throw NoNetworkException("No Network.")
+
+    override fun observeOtherUserTyping(
+        conversationId: String,
+        otherUserId: String
+    ): Flow<Boolean> = throw NoNetworkException("No Network.")
+
+    override fun observeUsers(username: String): Flow<List<MessageUser>> =
+        throw NoNetworkException("No Network.")
+
+    override fun loadName(uid: String): Flow<String> = throw NoNetworkException("No Network.")
+}
+
+class FunctionalChatRepository : ChatInterface {
+    val dummyUserId = "user123"
+    val dummyUserName = "TestUser"
+    val dummyConversationId = "conv123"
+    val dummyMessageText = "Hello, World!"
+    val otherUserId = "user456"
+
+    val messagesSent = mutableListOf<ChatMessage>()
+
+    // Implement functional methods for testing
+    override suspend fun sendMessage(
+        text: String,
+        senderName: String,
+        recieverId: String?,
+        conversationId: String,
+        myID: String
+    ) {
+        val message = ChatMessage(
+            id = "msg-${System.currentTimeMillis()}",
+            senderId = myID,
+            recieverId = recieverId ?: "",
+            text = text,
+            timestamp = Timestamp.now(),
+            senderName = senderName,
+        )
+        messagesSent.add(message)
+    }
+
+    override fun markMessagesAsRead(senderId: String, recieverId: String) = Unit
+
+    override fun registerUser(username: String, myID: String) = Unit
+
+    override fun initChat(): Flow<List<ChatMessage>> = flow {
+        emit(messagesSent)
+    }
+
+    override suspend fun observeUnreadMessages(recieverId: String): Flow<Map<String, Int>> = flow {
+        emit(mapOf("conv123" to 2, "conv456" to 5))
+    }
+
+    override fun observeOtherUserTyping(
+        conversationId: String,
+        otherUserId: String
+    ): Flow<Boolean> = flow {
+        emit(true)
+    }
+
+    override fun observeUsers(username: String): Flow<List<MessageUser>> = flow {
+        emit(
+            listOf(
+                MessageUser(id = "user456", username = "OtherUser"),
+                MessageUser(id = "user789", username = "AnotherUser")
+            )
+        )
+    }
+
+    override fun loadName(uid: String): Flow<String> = flow {
+        emit(dummyUserName)
+    }
+}
 
 class ChatViewModelTest {
-    @Test
-    fun `getUsers is success`() = runTest {
-    }
-    @Test
-    fun `getUsers is success without internet`() = runTest {
-    }
-    @Test
-    fun `getUsers fails`() = runTest {
-    }
+    val dummyUserId = "user123"
+    val dummyUserName = "TestUser"
+    val dummyConversationId = "conv123"
+    val dummyMessageText = "Hello, World!"
+    val otherUserId = "user456"
+    fun setupRepo(isFunctionnal: Boolean): ChatInterface {
 
-    @Test
-    fun `getUnreadByUser is success`() = runTest {
-    }
-    @Test
-    fun `getUnreadByUser is success without internet`() = runTest {
-    }
-    @Test
-    fun `getUnreadByUser fails`() = runTest {
-    }
-
-    @Test
-    fun `getUnreadMessage is success`() = runTest {
-    }
-    @Test
-    fun `getUnreadMessage is success without internet`() = runTest {
-    }
-    @Test
-    fun `getUnreadMessage fails`() = runTest {
-    }
-
-    @Test
-    fun `getOtherUserTyping is success`() = runTest {
-    }
-    @Test
-    fun `getOtherUserTyping is success without internet`() = runTest {
-    }
-    @Test
-    fun `getOtherUserTyping fails`() = runTest {
-    }
-
-    @Test
-    fun `getUsernames is success`() = runTest {
-    }
-    @Test
-    fun `getUsernames is success without internet`() = runTest {
-    }
-    @Test
-    fun `getUsernames fails`() = runTest {
-    }
-
-    @Test
-    fun `getMessages is success`() = runTest {
-    }
-    @Test
-    fun `getMessages is success without internet`() = runTest {
-    }
-    @Test
-    fun `getMessages fails`() = runTest {
+        return if (isFunctionnal) {
+            FunctionalChatRepository()
+        } else {
+            FailingChatRepository()
+        }
     }
 
     @Test
     fun `loadName is success`() = runTest {
-    }
-    @Test
-    fun `loadName is success without internet`() = runTest {
-    }
-    @Test
-    fun `loadName fails`() = runTest {
+        val repo = setupRepo(true)
+        var username = "Unknown"
+        repo.loadName(dummyUserId).collect {
+            username = it
+        }
+        assertEquals("TestUser", username)
     }
 
     @Test
-    fun `testGetMessages is success`() = runTest {
+    fun `loadName fails without internet`() = runTest {
+        val repo = setupRepo(false)
+        var username = "Unknown"
+        assertFailsWith(
+            NoNetworkException::class,
+            "Expected NoNetworkException"
+        ) {
+            repo.loadName(dummyUserId).collect {
+                username = it
+            }
+        }
+
     }
-    @Test
-    fun `testGetMessages is success without internet`() = runTest {
-    }
-    @Test
-    fun `testGetMessages fails`() = runTest {
-    }
+
 
     @Test
     fun `sendMessage is success`() = runTest {
+        val repo = setupRepo(true)
+        repo.sendMessage(
+            dummyMessageText,
+            dummyUserName,
+            otherUserId,
+            dummyConversationId,
+            dummyUserId
+        )
     }
+
     @Test
-    fun `sendMessage is success without internet`() = runTest {
-    }
-    @Test
-    fun `sendMessage fails`() = runTest {
+    fun `sendMessage fails without internet`() = runTest {
+        val repo = setupRepo(false)
+        assertFailsWith(
+            NoNetworkException::class,
+            "Expected NoNetworkException"
+        ) {
+            repo.sendMessage(
+                dummyMessageText,
+                dummyUserName,
+                otherUserId,
+                dummyConversationId,
+                dummyUserId
+            )
+        }
     }
 
     @Test
     fun `observeOtherUserTyping is success`() = runTest {
+        val repo = setupRepo(true)
+        var isTyping: Boolean? = null
+        repo.observeOtherUserTyping(dummyConversationId, otherUserId)
+            .collect {
+                isTyping = it
+            }
+        assertNotNull(isTyping)
     }
+
     @Test
-    fun `observeOtherUserTyping is success without internet`() = runTest {
-    }
-    @Test
-    fun `observeOtherUserTyping fails`() = runTest {
+    fun `observeOtherUserTyping fails without internet`() = runTest {
+        val repo = setupRepo(false)
+        assertFailsWith(
+            NoNetworkException::class,
+            "Expected NoNetworkException"
+        ) {
+            var isTyping: Boolean? = null
+            repo.observeOtherUserTyping(dummyConversationId, otherUserId)
+                .collect {
+                    isTyping = it
+                }
+        }
     }
 
     @Test
     fun `markMessagesAsRead is success`() = runTest {
+        val repo = setupRepo(true)
+        repo.markMessagesAsRead(dummyUserId, otherUserId)
     }
+
     @Test
-    fun `markMessagesAsRead is success without internet`() = runTest {
-    }
-    @Test
-    fun `markMessagesAsRead fails`() = runTest {
+    fun `markMessagesAsRead fails without internet`() = runTest {
+        val repo = setupRepo(false)
+        assertFailsWith(
+            NoNetworkException::class,
+            "Expected NoNetworkException"
+        ) {
+            repo.markMessagesAsRead(dummyUserId, otherUserId)
+        }
     }
 
     @Test
     fun `registerUser is success`() = runTest {
+        val repo = setupRepo(true)
+        repo.registerUser(dummyUserName, dummyUserId)
     }
+
     @Test
-    fun `registerUser is success without internet`() = runTest {
-    }
-    @Test
-    fun `registerUser fails`() = runTest {
+    fun `registerUser fails without internet`() = runTest {
+        val repo = setupRepo(false)
+        assertFailsWith(
+            NoNetworkException::class,
+            "Expected NoNetworkException"
+        ) {
+            repo.registerUser(dummyUserName, dummyUserId)
+        }
     }
 
     @Test
     fun `observeUnreadMessages is success`() = runTest {
+        val repo = setupRepo(true)
+        var messages: Map<String, Int> = emptyMap()
+        repo.observeUnreadMessages(otherUserId).collect {
+            messages = it
+        }
+        assertNotSame(emptyMap(), messages)
     }
+
     @Test
-    fun `observeUnreadMessages is success without internet`() = runTest {
-    }
-    @Test
-    fun `observeUnreadMessages fails`() = runTest {
+    fun `observeUnreadMessages fails without internet`() = runTest {
+        val repo = setupRepo(false)
+        assertFailsWith(
+            NoNetworkException::class,
+            "Expected NoNetworkException"
+        ) {
+            var messages: Map<String, Int> = emptyMap()
+            repo.observeUnreadMessages(otherUserId).collect {
+                messages = it
+            }
+        }
     }
 
 }
