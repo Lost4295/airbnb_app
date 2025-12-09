@@ -18,11 +18,11 @@ import com.example.projetairbnb.ui.components.MessageUser
 import com.example.projetairbnb.ui.components.elements.UserRow
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
-import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
+import com.example.projetairbnb.ui.viewModels.ChatViewModel
 
 @Composable
 fun MessagerieScreen(
-    viewModel: MessagesUserViewModel,
+    viewModel: ChatViewModel,
     id: String,
     onClick: (String, String) -> Unit,
 ) {

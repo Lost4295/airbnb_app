@@ -34,7 +34,6 @@ import com.example.projetairbnb.ui.components.elements.TypingIndicator
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
-import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.SetOptions
@@ -49,9 +48,7 @@ fun ConversationScreen(
     otherUserId: String,
     viewModel: ChatViewModel,
     senderName: String,
-    onBack: () -> Unit,
     uid: String,
-    messageUserViewModel: MessagesUserViewModel
 ) {
 
     var typingJob by remember { mutableStateOf<Job?>(null) }

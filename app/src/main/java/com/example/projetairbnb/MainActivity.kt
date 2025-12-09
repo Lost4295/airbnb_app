@@ -5,6 +5,7 @@ import AppDatabase
 import RetrofitInstance
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -28,24 +29,28 @@ import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModelFactory
-import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
-import com.example.projetairbnb.ui.viewModels.MessagesUserViewModelFactory
+import com.example.projetairbnb.utils.NetworkUtils
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.firestore
 import com.google.firebase.messaging.FirebaseMessaging
+import com.example.projetairbnb.repositories.FirebaseChatRepository
 
-class MainActivity : ComponentActivity(), LifecycleObserver {
+open class MainActivity : ComponentActivity(), LifecycleObserver {
     private lateinit var viewModel: ApartmentViewModel
 
     private lateinit var db: AppDatabase
 
     private lateinit var chatViewModel: ChatViewModel
-    private lateinit var userViewModel: MessagesUserViewModel
 
     companion object {
         var isVisible = false
+        var hasNetwork = true
+    }
+
+    fun hasNetwork(): Unit {
+        hasNetwork = NetworkUtils.isNetworkAvailable(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,6 +83,18 @@ class MainActivity : ComponentActivity(), LifecycleObserver {
             apiService = RetrofitInstance.apartmentApi,
             context = this
         )
+        hasNetwork()
+        NetworkUtils.observeNetworkChanges(
+            context = this,
+            onNetworkAvailable = {
+                hasNetwork = true
+                Log.d("Network", "Network available")
+            },
+            onNetworkLost = {
+                hasNetwork = false
+                Log.d("Network", "Network lost")
+            }
+        )
 
         enableEdgeToEdge()
         setContent {
@@ -104,18 +121,14 @@ class MainActivity : ComponentActivity(), LifecycleObserver {
                     chatViewModel =
                         ViewModelProvider(
                             this,
-                            ChatViewModelFactory(uid!!,name,)
+                            ChatViewModelFactory(
+                                uid!!, name,
+                                FirebaseChatRepository()
+                            )
                         )[ChatViewModel::class.java]
 
-                    userViewModel = ViewModelProvider(
-                        this,
-                        MessagesUserViewModelFactory(
-                            name, uid!!,
-                            this
-                        )
-                    )[MessagesUserViewModel::class.java]
-                    userViewModel.observeUnreadMessages()
-                    val hasUnread by userViewModel.unreadMessage.collectAsState()
+                    chatViewModel.observeUnreadMessages()
+                    val hasUnread by chatViewModel.unreadMessage.collectAsState()
 
 
 
@@ -123,15 +136,15 @@ class MainActivity : ComponentActivity(), LifecycleObserver {
                         viewModel = viewModel,
                         db = db,
                         chatViewModel = chatViewModel,
-                        userViewModel = userViewModel,
                         uid = uid!!,
                         applicationContext = applicationContext,
                         myName = name,
-                        hasUnread =hasUnread
+                        hasUnread = hasUnread
                     )
                 }
             }
         }
+
     }
 
     class AppLifecycleObserver : DefaultLifecycleObserver {

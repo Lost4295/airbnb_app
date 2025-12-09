@@ -36,7 +36,6 @@ import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
-import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -49,7 +48,6 @@ fun NavGraph(
     viewModel: ApartmentViewModel,
     chatViewModel: ChatViewModel,
     db: AppDatabase,
-    userViewModel: MessagesUserViewModel,
     uid: String,
     myName: String,
     applicationContext: Context,
@@ -85,7 +83,7 @@ fun NavGraph(
                 onSettingClick = { Log.d("NavGraph", "Settings clicked") },
                 searchQuery = searchQuery,
                 onQueryChange = { newQuery -> searchQuery = newQuery },
-                messageUserViewModel = userViewModel
+                viewModel = chatViewModel
             )
         },
         bottomBar = {
@@ -159,7 +157,7 @@ fun NavGraph(
                 }
                 composable(Destinations.MESSAGERIE) {
                     MessagerieScreen(
-                        viewModel = userViewModel,
+                        viewModel = chatViewModel,
                         id = uid,
                         onClick = { cid: String, id: String -> navController.navigate("${Destinations.CONVERSATION}/$cid/$id") },
                     )
@@ -176,10 +174,8 @@ fun NavGraph(
                         otherUserId = id,
                         conversationId = cid,
                         viewModel = chatViewModel,
-                        onBack = { navController.popBackStack() },
                         senderName = myName,
                         uid = uid,
-                        messageUserViewModel = userViewModel
                     )
                 }
                 composable(Destinations.PROFILE) {

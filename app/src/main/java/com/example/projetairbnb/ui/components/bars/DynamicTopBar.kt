@@ -1,16 +1,14 @@
 package com.example.projetairbnb.ui.components.bars
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.projetairbnb.ui.components.bars.topbars.ApartmentTopBar
 import com.example.projetairbnb.ui.components.bars.topbars.BaseTopBar
 import com.example.projetairbnb.ui.components.bars.topbars.HomeTopBar
+import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
-import com.example.projetairbnb.ui.viewModels.MessagesUserViewModel
 
 @Composable
 fun DynamicTopBar(navController: NavController,
@@ -22,7 +20,7 @@ fun DynamicTopBar(navController: NavController,
                   onSettingClick:()->Unit,
                   searchQuery:String,
                   onQueryChange: (elem:String) ->Unit,
-                  messageUserViewModel: MessagesUserViewModel,
+                  viewModel: ChatViewModel,
                   ) {
     val entry by navController.currentBackStackEntryAsState()
     val curDest = entry?.destination?.route
@@ -63,7 +61,7 @@ fun DynamicTopBar(navController: NavController,
             )
             curDest.startsWith(Destinations.CONVERSATION) -> BaseTopBar("Conversation",true, onBackClick = {
                 val otherUserId = entry?.arguments?.getString("userId") ?: return@BaseTopBar
-                messageUserViewModel.markMessagesAsRead(otherUserId)
+                viewModel.markMessagesAsRead(otherUserId)
                 onBackClick()
             })
             else -> {}

@@ -5,60 +5,70 @@ import RetrofitInstance
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetairbnb.MainActivity.Companion.isVisible
+import com.example.projetairbnb.repositories.ChatInterface
 import com.example.projetairbnb.service.NotificationData
 import com.example.projetairbnb.ui.components.ChatMessage
-import com.google.firebase.Firebase
-import com.google.firebase.Timestamp
-import com.google.firebase.firestore.FieldValue.serverTimestamp
-import com.google.firebase.firestore.firestore
+import com.example.projetairbnb.ui.components.MessageUser
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 
-open class ChatViewModel(private val myID: String, private val myName: String) : ViewModel() {
-    private val db = Firebase.firestore
+private val List<ChatMessage>.documents: Any
+    get() = this.map { msg ->
+        mapOf(
+            "id" to msg.id,
+            "text" to msg.text,
+            "senderId" to msg.senderId,
+            "timestamp" to msg.timestamp,
+            "senderName" to msg.senderName,
+            "recieverId" to msg.recieverId
+        )
+    }
+
+open class ChatViewModel(
+    private val myID: String, private val myName: String,
+    private val chatRepository: ChatInterface
+) : ViewModel() {
+    private val _users = MutableStateFlow<List<MessageUser>>(emptyList())
+    val users = _users.asStateFlow()
+
+    private val _unreadByUser = MutableStateFlow<Map<String, Int>>(emptyMap())
+    val unreadByUser: StateFlow<Map<String, Int>> = _unreadByUser.asStateFlow()
+    private val _unreadMessage = MutableStateFlow(false)
+    val unreadMessage: StateFlow<Boolean> = _unreadMessage.asStateFlow()
+
     private val _allMessages = MutableStateFlow<List<ChatMessage>>(emptyList())
 
-
+    private val _otherUserTyping = MutableStateFlow(false)
+    open val otherUserTyping = _otherUserTyping.asStateFlow()
     private val _usernames = MutableStateFlow<Map<String, String>>(emptyMap())
     val usernames = _usernames.asStateFlow()
-
-    open fun loadName(userId: String) {
-        if (userId == myID) {
-            _usernames.value += (userId to myName)
-            return
-        }
-
-        db.collection("users").document(userId)
-            .addSnapshotListener { snap, _ ->
-                val nameFromFirestore = snap?.getString("username") ?: "Unknown"
-                _usernames.value += (userId to nameFromFirestore)
-            }
-    }
 
     private val _conversationMessages = MutableStateFlow<List<ChatMessage>>(emptyList())
     val messages: StateFlow<List<ChatMessage>> = _conversationMessages
 
     init {
-        db.collection("messages").orderBy("timestamp").addSnapshotListener { snapshot, _ ->
-            snapshot?.let {
-                _allMessages.value = it.documents.map { doc ->
-                    ChatMessage(
-                        doc.getString("id") ?: "id-${doc.hashCode()}",
-                        text = doc.getString("text") ?: "",
-                        senderId = doc.getString("senderId") ?: "",
-                        timestamp = doc.getTimestamp("timestamp") ?: Timestamp.now(),
-                        senderName = doc.getString("senderName") ?: "None",
-                        recieverId = doc.getString("recieverId") ?: "all"
-                    )
-                }.sortedBy { it.timestamp }
+        chatRepository.registerUser(myName, myID)
+        chatRepository.observeUsers(myName)
+        viewModelScope.launch {
+            chatRepository.initChat().collect { messages ->
+                Log.d("ChatViewModel", "New messages received: ${messages.size}")
+                _allMessages.value = messages
             }
         }
     }
 
+    fun loadName(userId: String) {
+        viewModelScope.launch {
+            chatRepository.loadName(userId).collect { name ->
+                val currentMap = _usernames.value.toMutableMap()
+                currentMap[userId] = name
+                _usernames.value = currentMap
+            }
+        }
+    }
 
     open fun getMessages(sender: String) {
         viewModelScope.launch {
@@ -76,24 +86,13 @@ open class ChatViewModel(private val myID: String, private val myName: String) :
         text: String,
         senderName: String = "",
         recieverId: String? = null,
-        conversationId: String
+        conversationId: String,
     ) {
         val sentText = text.trim()
         if (sentText.isEmpty()) return
         val id = recieverId ?: "all"
-        val message = hashMapOf(
-            "id" to "id-${System.currentTimeMillis()}",
-            "senderId" to myID, // Remplacez par l’ID
-            "text" to sentText,
-            "recieverId" to id,
-            "conversationId" to conversationId,
-            "timestamp" to serverTimestamp(),
-            "senderName" to senderName,
-            "read" to false
-        )
-        db.collection("messages").add(message)
-        Log.d("ChatViewModel", "Sending notification to $id")
         viewModelScope.launch {
+            chatRepository.sendMessage(text, senderName, id, conversationId, myID)
             RetrofitInstance.notificationApi.sendNotification(
                 NotificationData(
                     sender = myName,
@@ -105,16 +104,41 @@ open class ChatViewModel(private val myID: String, private val myName: String) :
         }
     }
 
-    private val _otherUserTyping = MutableStateFlow(false)
-    open val otherUserTyping = _otherUserTyping.asStateFlow()
 
-    open fun observeOtherUserTyping(conversationId: String, otherUserId: String) {
-        db.collection("conversations")
-            .document(conversationId)
-            .collection("typing")
-            .document(otherUserId)
-            .addSnapshotListener { snapshot, _ ->
-                _otherUserTyping.value = snapshot?.getBoolean("isTyping") ?: false
+    fun observeOtherUserTyping(conversationId: String, otherUserId: String) {
+        viewModelScope.launch {
+            chatRepository.observeOtherUserTyping(
+                conversationId,
+                otherUserId,
+            ).collect {
+                _otherUserTyping.value = it
             }
+        }
+    }
+
+    fun markMessagesAsRead(senderId: String) {
+        chatRepository.markMessagesAsRead(senderId, myID)
+    }
+
+    fun registerUser() {
+        chatRepository.registerUser(myName, myID)
+    }
+
+    private fun observeUsers() {
+        viewModelScope.launch {
+            chatRepository.observeUsers(myName).collect {
+                _users.value = it
+            }
+        }
+    }
+
+    fun observeUnreadMessages() {
+        viewModelScope.launch {
+            chatRepository.observeUnreadMessages(myID).collect {
+                val unreadCountByUser = it.filter { entry -> entry.value > 0 }
+                _unreadByUser.value = unreadCountByUser
+                _unreadMessage.value = it.isNotEmpty()
+            }
+        }
     }
 }
