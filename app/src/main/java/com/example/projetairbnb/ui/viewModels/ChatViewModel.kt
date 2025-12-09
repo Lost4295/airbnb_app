@@ -15,19 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 
-private val List<ChatMessage>.documents: Any
-    get() = this.map { msg ->
-        mapOf(
-            "id" to msg.id,
-            "text" to msg.text,
-            "senderId" to msg.senderId,
-            "timestamp" to msg.timestamp,
-            "senderName" to msg.senderName,
-            "recieverId" to msg.recieverId
-        )
-    }
-
-open class ChatViewModel(
+class ChatViewModel(
     private val myID: String, private val myName: String,
     private val chatRepository: ChatInterface
 ) : ViewModel() {
@@ -51,8 +39,10 @@ open class ChatViewModel(
 
     init {
         chatRepository.registerUser(myName, myID)
-        chatRepository.observeUsers(myName)
         viewModelScope.launch {
+        chatRepository.observeUsers(myName).collect {
+            _users.value = it
+        }
             chatRepository.initChat().collect { messages ->
                 Log.d("ChatViewModel", "New messages received: ${messages.size}")
                 _allMessages.value = messages

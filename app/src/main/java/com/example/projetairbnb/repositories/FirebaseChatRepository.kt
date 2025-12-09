@@ -1,6 +1,8 @@
 package com.example.projetairbnb.repositories
 
+import android.net.http.NetworkException
 import android.util.Log
+import com.example.projetairbnb.MainActivity
 import com.example.projetairbnb.ui.components.ChatMessage
 import com.example.projetairbnb.ui.components.MessageUser
 import com.google.firebase.Firebase
@@ -20,6 +22,10 @@ class FirebaseChatRepository : ChatInterface {
         conversationId: String,
         myID: String,
     ) {
+        if (!MainActivity.hasNetwork) {
+            Log.d("FirebaseChatRepository", "No network available, message not sent.")
+            throw NoNetworkException("No network available", null)
+        }
         val message = hashMapOf(
             "id" to "id-${System.currentTimeMillis()}",
             "senderId" to myID, // Remplacez par l’ID
@@ -30,10 +36,16 @@ class FirebaseChatRepository : ChatInterface {
             "senderName" to senderName,
             "read" to false
         )
-        db.collection("messages").add(message)
+            db.collection("messages").add(message)
+
+
     }
 
     override fun observeUsers(username: String): Flow<List<MessageUser>> = callbackFlow {
+        if (!MainActivity.hasNetwork){
+            Log.d("FirebaseChatRepository", "No network available, cannot observe users.")
+            throw NoNetworkException("No network available", null)
+        }
         val listener = db.collection("users").addSnapshotListener { snapshot, _ ->
             if (snapshot != null) {
                 val list = snapshot.documents.map { doc ->
@@ -53,6 +65,10 @@ class FirebaseChatRepository : ChatInterface {
 
 
     override fun markMessagesAsRead(senderId: String, recieverId: String) {
+        if (!MainActivity.hasNetwork){
+            Log.d("FirebaseChatRepository", "No network available, cannot mark messages as read.")
+            throw NoNetworkException("No network available", null)
+        }
         db.collection("messages")
             .whereEqualTo("recieverId", recieverId)
             .whereEqualTo("senderId", senderId)
@@ -64,7 +80,11 @@ class FirebaseChatRepository : ChatInterface {
     }
 
     override fun registerUser(username: String, myID: String) {
-        val userMap = hashMapOf<String, String>(
+        if (!MainActivity.hasNetwork){
+            Log.d("FirebaseChatRepository", "No network available, cannot register user.")
+            throw NoNetworkException("No network available", null)
+        }
+        val userMap = hashMapOf(
             "username" to username
         )
         db.collection("users").document(myID).set(userMap)
@@ -73,6 +93,10 @@ class FirebaseChatRepository : ChatInterface {
 
     override fun initChat(): Flow<List<ChatMessage>> =
         callbackFlow {
+            if (!MainActivity.hasNetwork){
+                Log.d("FirebaseChatRepository", "No network available, cannot initialize chat.")
+                throw NoNetworkException("No network available", null)
+            }
             val test =
                 db.collection("messages").orderBy("timestamp").addSnapshotListener { snapshot, _ ->
                     snapshot?.let {
@@ -95,7 +119,10 @@ class FirebaseChatRepository : ChatInterface {
 
     override suspend fun observeUnreadMessages(recieverId: String): Flow<Map<String, Int>> =
         callbackFlow {
-
+            if (!MainActivity.hasNetwork){
+                Log.d("FirebaseChatRepository", "No network available, cannot observe unread messages.")
+                throw NoNetworkException("No network available", null)
+            }
             db.collection("messages")
                 .whereEqualTo("recieverId", recieverId)
                 .whereEqualTo("read", false)
@@ -114,6 +141,10 @@ class FirebaseChatRepository : ChatInterface {
         conversationId: String,
         otherUserId: String
     ): Flow<Boolean> = callbackFlow {
+        if (!MainActivity.hasNetwork){
+            Log.d("FirebaseChatRepository", "No network available, cannot observe typing status.")
+            throw NoNetworkException("No network available", null)
+        }
         val listener =
             db.collection("conversations")
                 .document(conversationId)
@@ -127,6 +158,10 @@ class FirebaseChatRepository : ChatInterface {
 
 
     override fun loadName(uid: String): Flow<String> = callbackFlow {
+        if (!MainActivity.hasNetwork){
+            Log.d("FirebaseChatRepository", "No network available, cannot load user name.")
+            throw NoNetworkException("No network available", null)
+        }
         val listener = db.collection("users").document(uid)
             .addSnapshotListener { snapshot, _ ->
                 val name = snapshot?.getString("username") ?: "Unknown"
