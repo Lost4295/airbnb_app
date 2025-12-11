@@ -168,7 +168,7 @@ class ApartmentViewModel(
             _isOffline.value = false
 
         } catch (e: Exception) {
-            Log.d("LoadApartmentsGet", e.toString())
+            Log.e("LoadApartmentsGet", e.toString())
             handleApiError(e)
             // Fallback sur les données locales
             loadFromLocal()
@@ -181,7 +181,7 @@ class ApartmentViewModel(
         _apartments.addAll(localApartments)
 
         if (localApartments.isEmpty()) {
-            _error.value = "Aucune donnée disponible hors ligne"
+            _error.value = "Aucune donnée disponible"
         } else {
             _error.value = "Mode hors ligne - Données locales affichées"
         }
