@@ -19,12 +19,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.projetairbnb.ui.components.bars.DynamicFooter
 import com.example.projetairbnb.ui.components.bars.DynamicTopBar
-import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
-import com.example.projetairbnb.ui.screens.PropertyScreen
+import com.example.projetairbnb.ui.screens.apartment.PropertyScreen
 import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
 import com.example.projetairbnb.ui.screens.Rent3Screen
@@ -37,7 +36,6 @@ import com.example.projetairbnb.ui.viewModels.Destinations
 @Composable
 fun NavGraph(
     viewModel: ApartmentViewModel,
-    db: AppDatabase
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = { navController.navigate(Destinations.HOMEPAGE) }
@@ -81,13 +79,14 @@ fun NavGraph(
         ) {
             NavHost(
                 navController = navController,
-                startDestination = Destinations.AUTH
+//                startDestination = Destinations.AUTH
+                startDestination = Destinations.HOMEPAGE
+
             ) {
                 composable(Destinations.AUTH) { LoginSignupScreen(navController) }
                 composable(Destinations.HOMEPAGE) {
                     HomepageScreen(
                         viewModel,
-                        db,
                         onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") },
                         searchQuery = searchQuery
                     )
@@ -104,7 +103,6 @@ fun NavGraph(
                         id = id,
                         viewModel = viewModel,
                         onBackClick = onBack,
-                        db = db,
                         paddingValues = paddingValues
                     )
                 }

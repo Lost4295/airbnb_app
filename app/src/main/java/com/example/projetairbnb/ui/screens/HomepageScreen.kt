@@ -26,9 +26,10 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 @Composable
 fun HomepageScreen(
     viewModel: ApartmentViewModel,
-    db: AppDatabase, onClick: (Int) -> Unit,
+    onClick: (Int) -> Unit,
     searchQuery: String
 ) {
+    
     val filteredApartments = viewModel.filteredApartments(searchQuery)
     ApartmentList(
         title = if (searchQuery.isEmpty()) "Explore" else "Results for \"$searchQuery\"",

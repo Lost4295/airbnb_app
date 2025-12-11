@@ -14,7 +14,6 @@ import com.google.firebase.FirebaseApp
 
 class MainActivity : ComponentActivity() {
     private lateinit var viewModel: ApartmentViewModel
-
     private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +25,7 @@ class MainActivity : ComponentActivity() {
             AppDatabase::class.java,
             "airbnb_database"
         )
-            .fallbackToDestructiveMigration(true) // ← supprime et recrée la DB si version change 
+            .fallbackToDestructiveMigration(true)
             .build()
 
         viewModel = ApartmentViewModel(
@@ -40,7 +39,6 @@ class MainActivity : ComponentActivity() {
             ProjetAirBnbTheme {
                 NavGraph(
                     viewModel = viewModel,
-                    db = db
                 )
             }
         }
