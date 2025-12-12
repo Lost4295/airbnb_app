@@ -1,4 +1,5 @@
 import com.example.projetairbnb.service.ApartmentService
+import com.example.projetairbnb.service.NotificationApi
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -6,7 +7,7 @@ import java.util.concurrent.TimeUnit
 
 
 object RetrofitInstance {
-    private const val BASE_URL = "https://decee2474ce7.ngrok-free.app/"
+    private const val BASE_URL = "https://winning-sheep-only.ngrok-free.app/"
 
     private val retrofit by lazy {
         Retrofit.Builder()
@@ -33,5 +34,8 @@ object RetrofitInstance {
 
     val apartmentApi: ApartmentService by lazy {
         retrofit.create(ApartmentService::class.java)
+    }
+    val notificationApi: NotificationApi by lazy {
+        retrofit.create(NotificationApi::class.java)
     }
 }

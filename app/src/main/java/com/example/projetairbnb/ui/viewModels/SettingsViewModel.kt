@@ -9,13 +9,14 @@ import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     val dataStoreManager: DataStoreManager
-): ViewModel() {
+) : ViewModel() {
 
     val isDarkMode = dataStoreManager.darkModeFlow.stateIn(
         viewModelScope,
         SharingStarted.Lazily,
         false
     )
+
     fun toogleDarkMode(isDarkMode: Boolean) {
         viewModelScope.launch {
             dataStoreManager.saveDarkMode(isDarkMode)
