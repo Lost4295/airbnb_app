@@ -2,8 +2,10 @@ package com.example.projetairbnb.ui.viewModels
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.projetairbnb.R
@@ -27,7 +29,7 @@ class ApartmentViewModel(
 ) : ViewModel() {
 
     private val _apartments = mutableStateListOf<ApartmentEntity>()
-    val apartments = _apartments
+    var apartments = _apartments
 
     // Hardcoded mock data for testing until database is ready
     private val mockApartments = listOf(
@@ -166,7 +168,7 @@ class ApartmentViewModel(
             _isOffline.value = false
 
         } catch (e: Exception) {
-            Log.d("LoadApartmentsGet", e.toString())
+            Log.e("LoadApartmentsGet", e.toString())
             handleApiError(e)
             // Fallback sur les données locales
             loadFromLocal()
@@ -179,7 +181,7 @@ class ApartmentViewModel(
         _apartments.addAll(localApartments)
 
         if (localApartments.isEmpty()) {
-            _error.value = "Aucune donnée disponible hors ligne"
+            _error.value = "Aucune donnée disponible"
         } else {
             _error.value = "Mode hors ligne - Données locales affichées"
         }

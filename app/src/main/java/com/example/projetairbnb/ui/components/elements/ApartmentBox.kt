@@ -3,29 +3,18 @@ package com.example.projetairbnb.ui.components.elements
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -59,14 +48,14 @@ fun ApartmentBox(
     Card(
         modifier = Modifier
             .width(280.dp)
-            .padding(8.dp),
+            .padding(8.dp)
+            .clickable(onClick = onClick), // FIX : clickable ici
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        onClick = onClick
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
-            // Image container
+            // IMAGE
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -74,38 +63,30 @@ fun ApartmentBox(
                     .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .background(colors.divider)
             ) {
-                if (apartment.images.isNotEmpty()) {
-                    val imageName = apartment.images.first()
-                    val resId = remember(imageName) {
-                        context.resources.getIdentifier(
-                            imageName,
-                            "drawable",
-                            context.packageName
-                        )
+                val imageRes = remember(apartment.images) {
+                    apartment.images.firstOrNull()?.let { name ->
+                        context.resources.getIdentifier(name, "drawable", context.packageName)
                     }
+                }
 
-                    if (resId != 0) {
-                        Image(
-                            painter = painterResource(id = resId),
-                            contentDescription = apartment.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        PlaceholderImage(colors.divider)
-                    }
+                if (imageRes != null && imageRes != 0) {
+                    Image(
+                        painter = painterResource(id = imageRes),
+                        contentDescription = apartment.title,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
                 } else {
                     PlaceholderImage(colors.divider)
                 }
             }
 
-            // Content
+            // CONTENT
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(12.dp)
             ) {
-                // Title and Rating row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -118,6 +99,7 @@ fun ApartmentBox(
                         color = colors.textPrimary,
                         modifier = Modifier.weight(1f)
                     )
+
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Star,
@@ -125,9 +107,11 @@ fun ApartmentBox(
                             modifier = Modifier.size(14.dp),
                             tint = colors.gold
                         )
+
                         Spacer(modifier = Modifier.width(4.dp))
+
                         Text(
-                            text = String.format("%.2f", apartment.rating),
+                            text = "%.2f".format(apartment.rating),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                             color = colors.textPrimary
@@ -137,7 +121,6 @@ fun ApartmentBox(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Apartment title
                 Text(
                     text = apartment.title,
                     fontSize = 14.sp,
@@ -149,7 +132,6 @@ fun ApartmentBox(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Price
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = "${apartment.price.toInt()}€",
@@ -170,7 +152,7 @@ fun ApartmentBox(
 }
 
 @Composable
-private fun PlaceholderImage(backgroundColor: androidx.compose.ui.graphics.Color) {
+private fun PlaceholderImage(backgroundColor: Color) {
     Box(
         modifier = Modifier
             .fillMaxSize()

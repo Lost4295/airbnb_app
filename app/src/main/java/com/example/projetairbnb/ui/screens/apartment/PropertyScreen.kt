@@ -1,6 +1,5 @@
-package com.example.projetairbnb.ui.screens
+package com.example.projetairbnb.ui.screens.apartment
 
-import AppDatabase
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -24,15 +23,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.bars.ApartmentBottomBar
 import com.example.projetairbnb.ui.components.bars.topbars.ApartmentTopBar
 import com.example.projetairbnb.ui.components.elements.ApartmentCarousel
@@ -44,8 +48,8 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 fun PropertyScreen(
     id: Int = 0,
     viewModel: ApartmentViewModel,
-    db: AppDatabase,
     onBackClick: () -> Unit = {},
+    onBookClick: () -> Unit = {},
     paddingValues: PaddingValues
 ) {
     val apartment = viewModel.apartments.find { it.id.toInt() == id }
@@ -200,7 +204,7 @@ fun PropertyScreen(
             Spacer(modifier = Modifier.height(24.dp))
             ApartmentBottomBar(
                 apartment = apartment,
-                onBookClick = { /* TODO: Navigate to booking */ }
+                onBookClick = onBookClick
             )
         }
     } else {
@@ -229,7 +233,7 @@ fun PropertyScreen(
 private fun AmenityItem(
     emoji: String,
     text: String,
-    textColor: androidx.compose.ui.graphics.Color
+    textColor: Color
 ) {
     Row(
         modifier = Modifier
@@ -245,4 +249,30 @@ private fun AmenityItem(
             modifier = Modifier.padding(start = 12.dp)
         )
     }
+}
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun PropertyScreenPreview() {
+    val mockViewModel = viewModel<ApartmentViewModel>().apply {
+        apartments = mutableStateListOf<ApartmentEntity>(
+            ApartmentEntity(
+                id = 1,
+                title = "Beautiful Modern Apartment",
+                address = "123 Main Street",
+                city = "Paris",
+                rating = 4.85F,
+                description = "Spacious and bright apartment in the heart of the city. Perfect for couples or small families. Close to all amenities and public transport.",
+                price = 120.0F,
+                images = listOf("https://example.com/image1.jpg"),
+                createdAt = 0L
+            )
+        )
+    }
+
+    PropertyScreen(
+        id = 1,
+        viewModel = mockViewModel,
+        onBackClick = {},
+        paddingValues = PaddingValues(0.dp)
+    )
 }
