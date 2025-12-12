@@ -21,6 +21,7 @@ runtime = "1.9.5"
 foundationLayout = "1.9.5"
 lifecycleProcess = "2.10.0"
 junitJupiter = "5.8.1"
+stripeAndroid="22.2.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -28,8 +29,6 @@ androidx-datastore-preferences = { module = "androidx.datastore:datastore-prefer
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
-androidx-navigation-compose-v270 = { module = "androidx.navigation:navigation-compose", version.ref = "androidxNavigationCompose" }
-androidx-navigation-compose-v280 = { module = "androidx.navigation:navigation-compose", version.ref = "navigationComposeVersion" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-material-icons-extended = {  group = "androidx.compose.material", name = "material-icons-extended"}
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

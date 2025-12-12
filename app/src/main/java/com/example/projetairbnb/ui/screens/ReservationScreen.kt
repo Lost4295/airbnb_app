@@ -31,6 +31,7 @@ fun ReservationScreen(
     apartment: ApartmentEntity,
     reservationViewModel: ReservationViewModel,
     onBackClick: () -> Unit,
+    onClick: () -> Unit,
     onReservationSuccess: () -> Unit,
     paddingValues: PaddingValues
 ) {
@@ -233,7 +234,7 @@ fun ReservationScreen(
                     apartmentId = apartment.id,
                     startDate = startDate,
                     endDate = endDate,
-                    tenantId = 1, // TODO: Get actual user ID
+                    userId = 1, // TODO: Get actual user ID
                     adults = adults,
                     kids = kids,
                     babies = babies,

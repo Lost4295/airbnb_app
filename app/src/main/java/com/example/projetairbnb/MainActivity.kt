@@ -40,7 +40,6 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.example.projetairbnb.repositories.FirebaseChatRepository
 import com.example.projetairbnb.viewmodels.PaymentViewModel
 import kotlin.getValue
-import com.example.projetairbnb.viewmodels.PaymentViewModel
 import com.stripe.android.paymentsheet.PaymentSheet
 import com.stripe.android.paymentsheet.PaymentSheet.Builder
 import com.stripe.android.paymentsheet.PaymentSheetResult
@@ -53,7 +52,6 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
     private lateinit var db: AppDatabase
 
     private lateinit var paymentSheet: PaymentSheet
-    private val viewModel: ApartmentViewModel by viewModels()
     private val paymentViewModel: PaymentViewModel by viewModels()
 
 
@@ -163,8 +161,8 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                         reservationViewModel = reservationViewModel,
                         myName = name,
                         hasUnread = hasUnread,
-                        paymentViewModel,
-                        paymentSheet
+                        paymentViewModel = paymentViewModel,
+                        paymentSheet = paymentSheet
                     )
                 }
             }

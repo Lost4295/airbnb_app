@@ -47,7 +47,7 @@ class ReservationViewModel(
         apartmentId: Long,
         startDate: Long,
         endDate: Long,
-        tenantId: Int,
+        userId: Int,
         adults: Int,
         kids: Int,
         babies: Int,
@@ -55,7 +55,7 @@ class ReservationViewModel(
     ) {
         Log.d(TAG, "createReservation: Starting reservation creation")
         Log.d(TAG, "createReservation: apartmentId=$apartmentId, startDate=$startDate, endDate=$endDate")
-        Log.d(TAG, "createReservation: tenantId=$tenantId, adults=$adults, kids=$kids, babies=$babies, price=$price")
+        Log.d(TAG, "createReservation: userId=$userId, adults=$adults, kids=$kids, babies=$babies, price=$price")
 
         viewModelScope.launch {
             _isLoading.value = true
@@ -67,7 +67,7 @@ class ReservationViewModel(
                 apartmentId = apartmentId,
                 startDate = startDate,
                 endDate = endDate,
-                tenantId = tenantId,
+                userId = userId,
                 createdAt = currentTime,
                 updatedAt = currentTime,
                 adults = adults,
@@ -91,7 +91,7 @@ class ReservationViewModel(
                     _error.value = "Reservation created successfully"
                     Log.d(TAG, "createReservation: Reservation completed successfully")
                 } catch (e: Exception) {
-                    Log.e(TAG, "createReservation: API error - ${e.message}", e)
+                    Log.e(TAG, "createReservation: API error - ${e.stackTraceToString()}", e)
                     handleApiError(e)
                     createReservationLocally(reservation)
                 }
