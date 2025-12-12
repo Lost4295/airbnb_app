@@ -23,12 +23,12 @@ import androidx.navigation.navArgument
 import com.example.projetairbnb.notifications.NotificationHandler
 import com.example.projetairbnb.ui.components.bars.DynamicFooter
 import com.example.projetairbnb.ui.components.bars.DynamicTopBar
-import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
-import com.example.projetairbnb.ui.screens.PropertyScreen
+import com.example.projetairbnb.ui.screens.ReservationScreen
+import com.example.projetairbnb.ui.screens.apartment.PropertyScreen
 import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
 import com.example.projetairbnb.ui.screens.Rent3Screen
@@ -39,6 +39,7 @@ import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
+import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
 
 
@@ -51,7 +52,8 @@ fun NavGraph(
     uid: String,
     myName: String,
     applicationContext: Context,
-    hasUnread:Boolean
+    hasUnread:Boolean,
+    reservationViewModel: ReservationViewModel,
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = { navController.navigate(Destinations.HOMEPAGE) }
@@ -111,7 +113,6 @@ fun NavGraph(
                 composable(Destinations.HOMEPAGE) {
                     HomepageScreen(
                         viewModel,
-                        db,
                         onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") },
                         searchQuery = searchQuery
                     )
@@ -128,9 +129,32 @@ fun NavGraph(
                         id = id,
                         viewModel = viewModel,
                         onBackClick = onBack,
-                        db = db,
+                        onBookClick = { navController.navigate("${Destinations.RESERVATION}/$id") },
                         paddingValues = paddingValues
                     )
+                }
+
+                composable(
+                    route = "${Destinations.RESERVATION}/{appartId}",
+                    arguments = listOf(navArgument(name = "appartId") {
+                        type = NavType.IntType
+                    })
+                ) { entry ->
+                    val id = entry.arguments?.getInt("appartId") ?: -1
+                    val apartment = viewModel.apartments.find { it.id.toInt() == id }
+                    if (apartment != null) {
+                        ReservationScreen(
+                            apartment = apartment,
+                            reservationViewModel = reservationViewModel,
+                            onBackClick = onBack,
+                            onReservationSuccess = {
+                                navController.navigate(Destinations.HOMEPAGE) {
+                                    popUpTo(Destinations.HOMEPAGE) { inclusive = true }
+                                }
+                            },
+                            paddingValues = paddingValues
+                        )
+                    }
                 }
                 composable(Destinations.RENT_1) {
 

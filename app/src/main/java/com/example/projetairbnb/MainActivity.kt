@@ -27,6 +27,7 @@ import androidx.room.Room
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModelFactory
 import com.example.projetairbnb.utils.NetworkUtils
@@ -39,7 +40,7 @@ import com.example.projetairbnb.repositories.FirebaseChatRepository
 
 open class MainActivity : ComponentActivity(), LifecycleObserver {
     private lateinit var viewModel: ApartmentViewModel
-
+    private lateinit var reservationViewModel: ReservationViewModel
     private lateinit var db: AppDatabase
 
     private lateinit var chatViewModel: ChatViewModel
@@ -75,7 +76,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
             AppDatabase::class.java,
             "airbnb_database"
         )
-            .fallbackToDestructiveMigration(true) // ← supprime et recrée la DB si version change 
+            .fallbackToDestructiveMigration(true)
             .build()
 
         viewModel = ApartmentViewModel(
@@ -94,6 +95,12 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                 hasNetwork = false
                 Log.d("Network", "Network lost")
             }
+        )
+
+        reservationViewModel = ReservationViewModel(
+            dao = db.locationDao(),
+            apiService = RetrofitInstance.reservationApi,
+            context = applicationContext
         )
 
         enableEdgeToEdge()
@@ -138,6 +145,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                         chatViewModel = chatViewModel,
                         uid = uid!!,
                         applicationContext = applicationContext,
+                        reservationViewModel = reservationViewModel,
                         myName = name,
                         hasUnread = hasUnread
                     )
