@@ -1,6 +1,8 @@
 package com.example.projetairbnb
 
 import AppDatabase
+import android.Manifest
+import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,11 +14,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.projetairbnb.notifications.NotificationHandler
 import com.example.projetairbnb.ui.components.bars.DynamicFooter
 import com.example.projetairbnb.ui.components.bars.DynamicTopBar
 import com.example.projetairbnb.ui.screens.ConversationScreen
@@ -31,13 +35,24 @@ import com.example.projetairbnb.ui.screens.Rent3Screen
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.ChatViewModel
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
 
 
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun NavGraph(
     viewModel: ApartmentViewModel,
+    chatViewModel: ChatViewModel,
+    db: AppDatabase,
+    uid: String,
+    myName: String,
+    applicationContext: Context,
+    hasUnread:Boolean,
     reservationViewModel: ReservationViewModel,
 ) {
     val navController = rememberNavController()
@@ -48,6 +63,15 @@ fun NavGraph(
     val onBack: () -> Unit = { navController.popBackStack() }
     val colors = AirbnbTheme.colors
     var searchQuery by remember { mutableStateOf("") }
+    val postNotificationPermission =
+        rememberPermissionState(permission = Manifest.permission.POST_NOTIFICATIONS)
+    val notificationHandler = NotificationHandler(applicationContext)
+
+    LaunchedEffect(key1 = true) {
+        if (!postNotificationPermission.status.isGranted) {
+            postNotificationPermission.launchPermissionRequest()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -60,7 +84,8 @@ fun NavGraph(
                 onShareClick = { Log.d("NavGraph", "Share clicked") },
                 onSettingClick = { Log.d("NavGraph", "Settings clicked") },
                 searchQuery = searchQuery,
-                onQueryChange = { newQuery -> searchQuery = newQuery }
+                onQueryChange = { newQuery -> searchQuery = newQuery },
+                viewModel = chatViewModel
             )
         },
         bottomBar = {
@@ -69,7 +94,8 @@ fun NavGraph(
                 onSearch = onSearch,
                 onRent = onRent,
                 onMessagerie = onMessagerie,
-                onProfile = onProfile
+                onProfile = onProfile,
+                hasUnread = hasUnread
             )
         },
         containerColor = colors.background
@@ -82,11 +108,8 @@ fun NavGraph(
         ) {
             NavHost(
                 navController = navController,
-//                startDestination = Destinations.AUTH
                 startDestination = Destinations.HOMEPAGE
-
             ) {
-                composable(Destinations.AUTH) { LoginSignupScreen(navController) }
                 composable(Destinations.HOMEPAGE) {
                     HomepageScreen(
                         viewModel,
@@ -158,16 +181,25 @@ fun NavGraph(
                 }
                 composable(Destinations.MESSAGERIE) {
                     MessagerieScreen(
-                        viewModel,
-                        paddingValues = paddingValues
-
+                        viewModel = chatViewModel,
+                        id = uid,
+                        onClick = { cid: String, id: String -> navController.navigate("${Destinations.CONVERSATION}/$cid/$id") },
                     )
                 }
-                composable(Destinations.CONVERSATION) {
+                composable(
+                    route = "${Destinations.CONVERSATION}/{conversationId}/{userId}",
+                    arguments = listOf(
+                        navArgument(name = "userId") { type = NavType.StringType },
+                        navArgument("conversationId") { type = NavType.StringType })
+                ) { entry ->
+                    val id = entry.arguments?.getString("userId") ?: ""
+                    val cid = entry.arguments?.getString("conversationId") ?: ""
                     ConversationScreen(
-                        viewModel,
-                        paddingValues = paddingValues
-
+                        otherUserId = id,
+                        conversationId = cid,
+                        viewModel = chatViewModel,
+                        senderName = myName,
+                        uid = uid,
                     )
                 }
                 composable(Destinations.PROFILE) {

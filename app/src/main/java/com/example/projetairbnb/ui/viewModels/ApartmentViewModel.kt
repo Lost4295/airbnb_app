@@ -410,13 +410,16 @@ class ApartmentViewModel(
                 _isOffline.value = true
                 "Pas de connexion Internet"
             }
+
             is SocketTimeoutException -> {
                 "Délai d'attente dépassé - Serveur trop lent"
             }
+
             is IOException -> {
                 _isOffline.value = true
                 "Erreur de connexion : ${exception.message}"
             }
+
             is HttpException -> {
                 when (exception.code()) {
                     400 -> "Requête invalide (400)"
@@ -429,6 +432,7 @@ class ApartmentViewModel(
                     else -> "Erreur HTTP ${exception.code()}"
                 }
             }
+
             else -> {
                 "Erreur inattendue : ${exception.message}"
             }
@@ -447,6 +451,7 @@ class ApartmentViewModel(
             _pendingSyncCount.value = count
         }
     }
+
     fun filteredApartments(query: String): List<ApartmentEntity> {
         return if (query.isEmpty()) apartments
         else apartments.filter {
