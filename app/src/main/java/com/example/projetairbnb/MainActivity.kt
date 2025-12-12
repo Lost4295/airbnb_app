@@ -12,6 +12,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,11 +38,24 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.firestore
 import com.google.firebase.messaging.FirebaseMessaging
 import com.example.projetairbnb.repositories.FirebaseChatRepository
+import com.example.projetairbnb.viewmodels.PaymentViewModel
+import kotlin.getValue
+import com.example.projetairbnb.viewmodels.PaymentViewModel
+import com.stripe.android.paymentsheet.PaymentSheet
+import com.stripe.android.paymentsheet.PaymentSheet.Builder
+import com.stripe.android.paymentsheet.PaymentSheetResult
+
+
 
 open class MainActivity : ComponentActivity(), LifecycleObserver {
     private lateinit var viewModel: ApartmentViewModel
     private lateinit var reservationViewModel: ReservationViewModel
     private lateinit var db: AppDatabase
+
+    private lateinit var paymentSheet: PaymentSheet
+    private val viewModel: ApartmentViewModel by viewModels()
+    private val paymentViewModel: PaymentViewModel by viewModels()
+
 
     private lateinit var chatViewModel: ChatViewModel
 
@@ -55,6 +69,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        paymentSheet = Builder(::onPaymentResult).build(this)
         super.onCreate(savedInstanceState)
         ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycleObserver())
 
@@ -147,12 +162,38 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                         applicationContext = applicationContext,
                         reservationViewModel = reservationViewModel,
                         myName = name,
-                        hasUnread = hasUnread
+                        hasUnread = hasUnread,
+                        paymentViewModel,
+                        paymentSheet
                     )
                 }
             }
         }
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        paymentViewModel.startPayment()
+    }
+
+    private fun onPaymentResult(paymentSheetResult: PaymentSheetResult) {
+        when (paymentSheetResult) {
+            is PaymentSheetResult.Completed -> {
+                // Handle successful payment
+                paymentViewModel.onPaymentSuccess()
+            }
+
+            is PaymentSheetResult.Canceled -> {
+                // Handle payment cancellation
+                paymentViewModel.onPaymentCancelled()
+            }
+
+            is PaymentSheetResult.Failed -> {
+                // Handle payment failure
+                paymentViewModel.onPaymentFailed(paymentSheetResult.error.message)
+            }
+        }
     }
 
     class AppLifecycleObserver : DefaultLifecycleObserver {

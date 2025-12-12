@@ -26,6 +26,7 @@ import com.example.projetairbnb.ui.components.bars.DynamicTopBar
 import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
+import com.example.projetairbnb.ui.screens.PaymentScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.ReservationScreen
 import com.example.projetairbnb.ui.screens.apartment.PropertyScreen
@@ -41,7 +42,8 @@ import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
-
+import com.example.projetairbnb.viewmodels.PaymentViewModel
+import com.stripe.android.paymentsheet.PaymentSheet
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
@@ -54,6 +56,8 @@ fun NavGraph(
     applicationContext: Context,
     hasUnread:Boolean,
     reservationViewModel: ReservationViewModel,
+    paymentViewModel: PaymentViewModel,
+    paymentSheet: PaymentSheet
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = { navController.navigate(Destinations.HOMEPAGE) }
@@ -135,6 +139,15 @@ fun NavGraph(
                 }
 
                 composable(
+                    route = "buy"
+                ) {
+                    PaymentScreen(
+                        viewModel = paymentViewModel,
+                        paymentSheet = paymentSheet,
+                    )
+                }
+
+                composable(
                     route = "${Destinations.RESERVATION}/{appartId}",
                     arguments = listOf(navArgument(name = "appartId") {
                         type = NavType.IntType
@@ -147,6 +160,10 @@ fun NavGraph(
                             apartment = apartment,
                             reservationViewModel = reservationViewModel,
                             onBackClick = onBack,
+                            onClick = {
+                                // setPaymentState to ready
+                                paymentViewModel.resetPayment()
+                                navController.navigate("buy")},
                             onReservationSuccess = {
                                 navController.navigate(Destinations.HOMEPAGE) {
                                     popUpTo(Destinations.HOMEPAGE) { inclusive = true }
