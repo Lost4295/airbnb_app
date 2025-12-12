@@ -49,6 +49,7 @@ fun PropertyScreen(
     id: Int = 0,
     viewModel: ApartmentViewModel,
     onBackClick: () -> Unit = {},
+    onBookClick: () -> Unit = {},
     paddingValues: PaddingValues
 ) {
     val apartment = viewModel.apartments.find { it.id.toInt() == id }
@@ -203,7 +204,7 @@ fun PropertyScreen(
             Spacer(modifier = Modifier.height(24.dp))
             ApartmentBottomBar(
                 apartment = apartment,
-                onBookClick = { /* TODO: Navigate to booking */ }
+                onBookClick = onBookClick
             )
         }
     } else {

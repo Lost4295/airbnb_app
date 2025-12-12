@@ -8,12 +8,14 @@ import androidx.room.PrimaryKey
 data class LocationEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
-    @ColumnInfo(name = "date_debut")
-    val dateDebut: Long,
-    @ColumnInfo(name = "date_fin")
-    val dateFin: Long,
-    @ColumnInfo(name = "locataireId")
-    val locataireId: Int,
+    @ColumnInfo(name = "appartement_id")
+    val apartmentId: Long,
+    @ColumnInfo(name = "start_date")
+    val startDate: Long,
+    @ColumnInfo(name = "end_date")
+    val endDate: Long,
+    @ColumnInfo(name = "tenant_id")
+    val tenantId: Int,
     @ColumnInfo(name = "created_at")
     val createdAt: Long,
     @ColumnInfo(name = "updated_at")

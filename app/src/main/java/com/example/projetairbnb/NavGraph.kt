@@ -23,6 +23,7 @@ import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
+import com.example.projetairbnb.ui.screens.ReservationScreen
 import com.example.projetairbnb.ui.screens.apartment.PropertyScreen
 import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
@@ -30,12 +31,14 @@ import com.example.projetairbnb.ui.screens.Rent3Screen
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
 
 
 @Composable
 fun NavGraph(
     viewModel: ApartmentViewModel,
+    reservationViewModel: ReservationViewModel,
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = { navController.navigate(Destinations.HOMEPAGE) }
@@ -103,8 +106,32 @@ fun NavGraph(
                         id = id,
                         viewModel = viewModel,
                         onBackClick = onBack,
+                        onBookClick = { navController.navigate("${Destinations.RESERVATION}/$id") },
                         paddingValues = paddingValues
                     )
+                }
+
+                composable(
+                    route = "${Destinations.RESERVATION}/{appartId}",
+                    arguments = listOf(navArgument(name = "appartId") {
+                        type = NavType.IntType
+                    })
+                ) { entry ->
+                    val id = entry.arguments?.getInt("appartId") ?: -1
+                    val apartment = viewModel.apartments.find { it.id.toInt() == id }
+                    if (apartment != null) {
+                        ReservationScreen(
+                            apartment = apartment,
+                            reservationViewModel = reservationViewModel,
+                            onBackClick = onBack,
+                            onReservationSuccess = {
+                                navController.navigate(Destinations.HOMEPAGE) {
+                                    popUpTo(Destinations.HOMEPAGE) { inclusive = true }
+                                }
+                            },
+                            paddingValues = paddingValues
+                        )
+                    }
                 }
                 composable(Destinations.RENT_1) {
 

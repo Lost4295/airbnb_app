@@ -4,6 +4,7 @@ object Destinations {
     const val AUTH = "authentication"
     const val HOMEPAGE = "homepage"
     const val PROPERTY = "property"
+    const val RESERVATION = "reservation"
     const val RENT_1 = "rent_1"
     const val RENT_2 = "rent_2"
     const val RENT_3 = "rent_3"

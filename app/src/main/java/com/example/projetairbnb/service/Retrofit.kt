@@ -1,4 +1,5 @@
 import com.example.projetairbnb.service.ApartmentService
+import com.example.projetairbnb.service.ReservationService
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -33,5 +34,9 @@ object RetrofitInstance {
 
     val apartmentApi: ApartmentService by lazy {
         retrofit.create(ApartmentService::class.java)
+    }
+
+    val reservationApi: ReservationService by lazy {
+        retrofit.create(ReservationService::class.java)
     }
 }
