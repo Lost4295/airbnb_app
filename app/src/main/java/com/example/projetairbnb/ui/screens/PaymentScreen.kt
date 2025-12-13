@@ -23,7 +23,8 @@ import com.stripe.android.paymentsheet.PaymentSheet
 @Composable
 fun PaymentScreen(
     viewModel: PaymentViewModel,
-    paymentSheet: PaymentSheet
+    paymentSheet: PaymentSheet,
+    onPaymentSuccess: () -> Unit
 ) {
     val context = LocalContext.current
     val paymentState by viewModel.paymentState.collectAsState()
@@ -38,7 +39,12 @@ fun PaymentScreen(
     ) {
         when (paymentState) {
             is PaymentState.Loading -> CircularProgressIndicator()
-            is PaymentState.Success -> Text("Payment Successful!")
+            is PaymentState.Success -> {
+                LaunchedEffect(Unit) {
+                    onPaymentSuccess()
+                }
+                Text("Payment Successful!")
+            }
             is PaymentState.Error -> {
                 Text("Payment Failed: ${(paymentState as PaymentState.Error).message}")
             }

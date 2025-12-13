@@ -240,6 +240,7 @@ fun ReservationScreen(
                     babies = babies,
                     price = totalPrice
                 )
+                onClick() // Navigate to payment
             },
             modifier = Modifier
                 .fillMaxWidth()

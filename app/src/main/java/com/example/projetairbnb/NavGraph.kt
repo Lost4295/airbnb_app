@@ -144,6 +144,12 @@ fun NavGraph(
                     PaymentScreen(
                         viewModel = paymentViewModel,
                         paymentSheet = paymentSheet,
+                        onPaymentSuccess = {
+                            paymentViewModel.resetPayment()
+                            navController.navigate(Destinations.HOMEPAGE) {
+                                popUpTo(Destinations.HOMEPAGE) { inclusive = true }
+                            }
+                        }
                     )
                 }
 
