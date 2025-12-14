@@ -230,7 +230,7 @@ fun ReservationScreen(
         // Reserve Button
         Button(
             onClick = {
-                reservationViewModel.setDraftReservation(
+                reservationViewModel.verifyAndSetDraft(
                     apartmentId = apartment.id,
                     startDate = startDate,
                     endDate = endDate,
@@ -238,9 +238,14 @@ fun ReservationScreen(
                     adults = adults,
                     kids = kids,
                     babies = babies,
-                    price = totalPrice
+                    price = totalPrice,
+                    onSuccess = {
+                         onClick() // Navigate to payment
+                    },
+                    onError = { errorMessage ->
+                        reservationViewModel.setError(errorMessage)
+                    }
                 )
-                onClick() // Navigate to payment
             },
             modifier = Modifier
                 .fillMaxWidth()

@@ -44,7 +44,7 @@ class ReservationViewModel(
     // Draft reservation for payment flow
     private var draftReservation: LocationEntity? = null
 
-    fun setDraftReservation(
+    fun verifyAndSetDraft(
         apartmentId: Long,
         startDate: Long,
         endDate: Long,
@@ -52,21 +52,40 @@ class ReservationViewModel(
         adults: Int,
         kids: Int,
         babies: Int,
-        price: Float
+        price: Float,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
     ) {
-        draftReservation = LocationEntity(
-            apartmentId = apartmentId,
-            startDate = startDate,
-            endDate = endDate,
-            userId = userId,
-            createdAt = System.currentTimeMillis(),
-            updatedAt = System.currentTimeMillis(),
-            adults = adults,
-            kids = kids,
-            babies = babies,
-            price = price
-        )
-        Log.d(TAG, "setDraftReservation: Draft set for apartment $apartmentId")
+        viewModelScope.launch {
+            _isLoading.value = true
+            val existingReservations = dao.getByApartmentId(apartmentId)
+            val hasOverlap = existingReservations.any { existing ->
+                // Check if new range overlaps with existing range
+                // (StartA <= EndB) and (EndA >= StartB)
+                val overlap = (startDate < existing.endDate) && (endDate > existing.startDate)
+                overlap
+            }
+
+            if (hasOverlap) {
+                onError("These dates are already booked.")
+            } else {
+                draftReservation = LocationEntity(
+                    apartmentId = apartmentId,
+                    startDate = startDate,
+                    endDate = endDate,
+                    userId = userId,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis(),
+                    adults = adults,
+                    kids = kids,
+                    babies = babies,
+                    price = price
+                )
+                Log.d(TAG, "verifyAndSetDraft: Draft set for apartment $apartmentId")
+                onSuccess()
+            }
+            _isLoading.value = false
+        }
     }
 
     fun confirmDraftReservation() {
