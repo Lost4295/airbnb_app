@@ -48,7 +48,7 @@ fun DynamicTopBar(navController: NavController,
                 showBackButton = true,
             )
             curDest == Destinations.RENT_1 -> BaseTopBar(
-                title = "Create Listing - Step 1", onBackClick = onBackClick,
+                title = "My Reservations", onBackClick = onBackClick,
                 showBackButton = true,
             )
             curDest == Destinations.RENT_2 -> BaseTopBar(

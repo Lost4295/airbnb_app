@@ -24,7 +24,8 @@ import com.stripe.android.paymentsheet.PaymentSheet
 fun PaymentScreen(
     viewModel: PaymentViewModel,
     paymentSheet: PaymentSheet,
-    onPaymentSuccess: () -> Unit
+    onPaymentSuccess: () -> Unit,
+    onPaymentFailure: (String) -> Unit
 ) {
     val context = LocalContext.current
     val paymentState by viewModel.paymentState.collectAsState()
@@ -46,7 +47,11 @@ fun PaymentScreen(
                 Text("Payment Successful!")
             }
             is PaymentState.Error -> {
-                Text("Payment Failed: ${(paymentState as PaymentState.Error).message}")
+                val errorMessage = (paymentState as PaymentState.Error).message
+                LaunchedEffect(errorMessage) {
+                    onPaymentFailure(errorMessage)
+                }
+                Text("Payment Failed: $errorMessage")
             }
 
             is PaymentState.Ready -> {

@@ -230,7 +230,7 @@ fun ReservationScreen(
         // Reserve Button
         Button(
             onClick = {
-                reservationViewModel.createReservation(
+                reservationViewModel.setDraftReservation(
                     apartmentId = apartment.id,
                     startDate = startDate,
                     endDate = endDate,

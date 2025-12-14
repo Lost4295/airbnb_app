@@ -41,6 +41,51 @@ class ReservationViewModel(
     private val _reservationSuccess = mutableStateOf(false)
     val reservationSuccess = _reservationSuccess
 
+    // Draft reservation for payment flow
+    private var draftReservation: LocationEntity? = null
+
+    fun setDraftReservation(
+        apartmentId: Long,
+        startDate: Long,
+        endDate: Long,
+        userId: Int,
+        adults: Int,
+        kids: Int,
+        babies: Int,
+        price: Float
+    ) {
+        draftReservation = LocationEntity(
+            apartmentId = apartmentId,
+            startDate = startDate,
+            endDate = endDate,
+            userId = userId,
+            createdAt = System.currentTimeMillis(),
+            updatedAt = System.currentTimeMillis(),
+            adults = adults,
+            kids = kids,
+            babies = babies,
+            price = price
+        )
+        Log.d(TAG, "setDraftReservation: Draft set for apartment $apartmentId")
+    }
+
+    fun confirmDraftReservation() {
+        draftReservation?.let { reservation ->
+            Log.d(TAG, "confirmDraftReservation: Creating reservation from draft")
+            createReservation(
+               apartmentId = reservation.apartmentId,
+               startDate = reservation.startDate,
+               endDate = reservation.endDate,
+               userId = reservation.userId,
+               adults = reservation.adults,
+               kids = reservation.kids,
+               babies = reservation.babies,
+               price = reservation.price
+            )
+            draftReservation = null // Clear draft
+        } ?: Log.e(TAG, "confirmDraftReservation: No draft found!")
+    }
+
     // ========== CREATE RESERVATION ==========
 
     fun createReservation(
@@ -239,6 +284,10 @@ class ReservationViewModel(
         val networkAvailable = NetworkUtils.isNetworkAvailable(context)
         Log.d(TAG, "hasNetwork: $networkAvailable")
         return networkAvailable
+    }
+
+    fun setError(message: String) {
+        _error.value = message
     }
 
     fun clearError() {

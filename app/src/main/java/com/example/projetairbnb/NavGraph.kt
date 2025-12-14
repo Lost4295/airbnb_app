@@ -26,6 +26,7 @@ import com.example.projetairbnb.ui.components.bars.DynamicTopBar
 import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
+import com.example.projetairbnb.ui.screens.MyReservationsScreen
 import com.example.projetairbnb.ui.screens.PaymentScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.ReservationScreen
@@ -141,14 +142,27 @@ fun NavGraph(
                 composable(
                     route = "buy"
                 ) {
+                    val reservationSuccess by reservationViewModel.reservationSuccess
+                    
+                    LaunchedEffect(reservationSuccess) {
+                        if (reservationSuccess) {
+                            reservationViewModel.resetSuccess()
+                            navController.navigate(Destinations.HOMEPAGE) {
+                                popUpTo(Destinations.HOMEPAGE) { inclusive = true }
+                            }
+                        }
+                    }
+
                     PaymentScreen(
                         viewModel = paymentViewModel,
                         paymentSheet = paymentSheet,
                         onPaymentSuccess = {
                             paymentViewModel.resetPayment()
-                            navController.navigate(Destinations.HOMEPAGE) {
-                                popUpTo(Destinations.HOMEPAGE) { inclusive = true }
-                            }
+                            reservationViewModel.confirmDraftReservation()
+                        },
+                        onPaymentFailure = { _ ->
+                            reservationViewModel.setError("Payment failed. Please try again.")
+                            navController.popBackStack()
                         }
                     )
                 }
@@ -167,25 +181,23 @@ fun NavGraph(
                             reservationViewModel = reservationViewModel,
                             onBackClick = onBack,
                             onClick = {
-                                // setPaymentState to ready
+                                // Navigate to payment immediately
                                 paymentViewModel.resetPayment()
-                                navController.navigate("buy")},
+                                navController.navigate("buy")
+                            },
                             onReservationSuccess = {
-                                navController.navigate(Destinations.HOMEPAGE) {
-                                    popUpTo(Destinations.HOMEPAGE) { inclusive = true }
-                                }
+                                // Handled in PaymentScreen
                             },
                             paddingValues = paddingValues
                         )
                     }
                 }
                 composable(Destinations.RENT_1) {
-
-                    Rent1Screen(
-                        viewModel,
+                    MyReservationsScreen(
+                        reservationViewModel = reservationViewModel,
+                        apartmentViewModel = viewModel,
                         paddingValues = paddingValues
                     )
-
                 }
                 composable(Destinations.RENT_2) {
                     Rent2Screen(
