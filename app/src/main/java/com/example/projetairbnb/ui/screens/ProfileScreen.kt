@@ -91,101 +91,108 @@ fun ProfileScreen(
 
         val context = LocalContext.current
 
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(30.dp)
+                .padding(horizontal = 30.dp)
+                .padding(top = 30.dp, bottom = 16.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth()
+            Text(
+                text = "Profile",
+                fontWeight = FontWeight.Bold,
+                textDecoration = TextDecoration.Underline,
+                fontSize = 26.sp
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-
-                Text(
-                    text = "Profile",
-                    fontWeight = FontWeight.Bold,
-                    textDecoration = TextDecoration.Underline,
-                    fontSize = 26.sp
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.logo),
-                            contentDescription = "Logo",
-                            modifier = Modifier.size(120.dp)
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Button(
-                            onClick = { /* edit photo*/ },
-                            modifier = Modifier
-                                .size(width = 140.dp, height = 44.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
-                        ) {
-                            Text(text = "Edit photo")
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(30.dp))
-
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 4.dp)
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("User Id : $userId")
-                    Text("Email : $email")
-                    Text("Firstname : $firstName")
-                    Text("Lastname : $lastname")
-                }
-
-                Spacer(modifier = Modifier.height(30.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = { showInformationModal = true },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
-                    ) {
-                        Text(text = "Edit informations")
-                    }
-
-                    Spacer(
-                        modifier = Modifier
-                            .height(0.dp)
-                            .weight(0.05f)
+                    Image(
+                        painter = painterResource(id = R.drawable.logo),
+                        contentDescription = "Logo",
+                        modifier = Modifier.size(100.dp)
                     )
 
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     Button(
-                        onClick = {
-                            showChangePasswordModal = true
-                        },
+                        onClick = { /* edit photo*/ },
                         modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),
-                        shape = RoundedCornerShape(12.dp),
+                            .size(width = 120.dp, height = 40.dp),
+                        shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
                     ) {
-                        Text(text = "Edit password")
+                        Text(text = "Edit photo", fontSize = 14.sp)
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 4.dp)
+            ) {
+                Text("User Id : $userId", fontSize = 14.sp)
+                Text("Email : $email", fontSize = 14.sp)
+                Text("Firstname : $firstName", fontSize = 14.sp)
+                Text("Lastname : $lastname", fontSize = 14.sp)
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Button(
+                onClick = { navController.navigate(Destinations.MY_RESERVATIONS) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50))
+            ) {
+                Text(text = "My Reservations", fontSize = 16.sp)
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = { showInformationModal = true },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
+                ) {
+                    Text(text = "Edit informations", fontSize = 14.sp)
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Button(
+                    onClick = {
+                        showChangePasswordModal = true
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
+                ) {
+                    Text(text = "Edit password", fontSize = 14.sp)
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
 
             Button(
                 onClick = {
@@ -195,16 +202,14 @@ fun ProfileScreen(
                     }
                 },
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 30.dp)
-                    .height(48.dp)
-                    .fillMaxWidth(0.6f),
+                    .fillMaxWidth()
+                    .height(48.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
             ) {
                 Text(
                     text = "Sign Out",
-                    fontSize = 20.sp,
+                    fontSize = 18.sp,
                     color = Color.White
                 )
             }
