@@ -181,7 +181,7 @@ class ReservationViewModel(
 
     // ========== LOAD RESERVATIONS ==========
 
-    fun loadUserReservations(userId: Int) {
+    fun loadUserReservations(userId: String) {
         Log.d(TAG, "loadUserReservations: Loading reservations for userId=$userId")
         
         viewModelScope.launch {

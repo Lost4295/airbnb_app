@@ -33,7 +33,8 @@ fun ReservationScreen(
     onBackClick: () -> Unit,
     onClick: () -> Unit,
     onReservationSuccess: () -> Unit,
-    paddingValues: PaddingValues
+    paddingValues: PaddingValues,
+    uid: String
 ) {
     val colors = AirbnbTheme.colors
     val context = LocalContext.current
@@ -234,7 +235,7 @@ fun ReservationScreen(
                     apartmentId = apartment.id,
                     startDate = startDate,
                     endDate = endDate,
-                    userId = 1, // TODO: Get actual user ID
+                    userId = uid,
                     adults = adults,
                     kids = kids,
                     babies = babies,

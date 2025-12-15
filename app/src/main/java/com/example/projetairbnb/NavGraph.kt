@@ -31,10 +31,8 @@ import com.example.projetairbnb.ui.screens.PaymentScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.ReservationScreen
 import com.example.projetairbnb.ui.screens.apartment.PropertyScreen
-import com.example.projetairbnb.ui.screens.Rent1Screen
 import com.example.projetairbnb.ui.screens.Rent2Screen
 import com.example.projetairbnb.ui.screens.Rent3Screen
-import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
@@ -188,12 +186,14 @@ fun NavGraph(
                             onReservationSuccess = {
                                 // Handled in PaymentScreen
                             },
-                            paddingValues = paddingValues
+                            paddingValues = paddingValues,
+                            uid = uid,
                         )
                     }
                 }
                 composable(Destinations.RENT_1) {
                     MyReservationsScreen(
+                        userId = uid,
                         reservationViewModel = reservationViewModel,
                         apartmentViewModel = viewModel,
                         paddingValues = paddingValues
