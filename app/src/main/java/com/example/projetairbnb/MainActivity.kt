@@ -5,8 +5,6 @@ import AppDatabase
 import RetrofitInstance
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -25,25 +23,23 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.room.Room
+import com.example.projetairbnb.repositories.FirebaseChatRepository
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
-import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModelFactory
+import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.utils.NetworkUtils
+import com.example.projetairbnb.viewmodels.PaymentViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.firestore
 import com.google.firebase.messaging.FirebaseMessaging
-import com.example.projetairbnb.repositories.FirebaseChatRepository
-import com.example.projetairbnb.viewmodels.PaymentViewModel
-import kotlin.getValue
 import com.stripe.android.paymentsheet.PaymentSheet
 import com.stripe.android.paymentsheet.PaymentSheet.Builder
 import com.stripe.android.paymentsheet.PaymentSheetResult
-
 
 
 open class MainActivity : ComponentActivity(), LifecycleObserver {
@@ -62,7 +58,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
         var hasNetwork = true
     }
 
-    fun hasNetwork(): Unit {
+    fun hasNetwork() {
         hasNetwork = NetworkUtils.isNetworkAvailable(this)
     }
 
@@ -154,7 +150,6 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
                     NavGraph(
                         viewModel = viewModel,
-                        db = db,
                         chatViewModel = chatViewModel,
                         uid = uid!!,
                         applicationContext = applicationContext,
@@ -172,7 +167,6 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
     override fun onResume() {
         super.onResume()
-        paymentViewModel.startPayment()
     }
 
     private fun onPaymentResult(paymentSheetResult: PaymentSheetResult) {
@@ -189,6 +183,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
             is PaymentSheetResult.Failed -> {
                 // Handle payment failure
+                Log.d("Payment", "Payment failed: ${paymentSheetResult.error.message}")
                 paymentViewModel.onPaymentFailed(paymentSheetResult.error.message)
             }
         }

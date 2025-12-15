@@ -25,7 +25,8 @@ fun PaymentScreen(
     viewModel: PaymentViewModel,
     paymentSheet: PaymentSheet,
     onPaymentSuccess: () -> Unit,
-    onPaymentFailure: (String) -> Unit
+    onPaymentFailure: (String) -> Unit,
+    amount:Int,
 ) {
     val context = LocalContext.current
     val paymentState by viewModel.paymentState.collectAsState()
@@ -56,7 +57,7 @@ fun PaymentScreen(
 
             is PaymentState.Ready -> {
                 Button(onClick = {
-                    viewModel.startPayment()
+                    viewModel.startPayment(amount = amount)
                 }) {
                     Text("Pay Now")
                 }

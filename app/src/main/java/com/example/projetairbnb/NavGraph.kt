@@ -1,6 +1,5 @@
 package com.example.projetairbnb
 
-import AppDatabase
 import android.Manifest
 import android.content.Context
 import android.util.Log
@@ -49,11 +48,10 @@ import com.stripe.android.paymentsheet.PaymentSheet
 fun NavGraph(
     viewModel: ApartmentViewModel,
     chatViewModel: ChatViewModel,
-    db: AppDatabase,
     uid: String,
     myName: String,
     applicationContext: Context,
-    hasUnread:Boolean,
+    hasUnread: Boolean,
     reservationViewModel: ReservationViewModel,
     paymentViewModel: PaymentViewModel,
     paymentSheet: PaymentSheet
@@ -68,7 +66,6 @@ fun NavGraph(
     var searchQuery by remember { mutableStateOf("") }
     val postNotificationPermission =
         rememberPermissionState(permission = Manifest.permission.POST_NOTIFICATIONS)
-    val notificationHandler = NotificationHandler(applicationContext)
 
     LaunchedEffect(key1 = true) {
         if (!postNotificationPermission.status.isGranted) {
@@ -138,10 +135,14 @@ fun NavGraph(
                 }
 
                 composable(
-                    route = "buy"
-                ) {
+                    route = "buy/{amount}",
+                    arguments = listOf(navArgument(name = "amount") {
+                        type = NavType.IntType
+                    })
+                ) { entry ->
+                    val amount = entry.arguments?.getInt("amount") ?: -1
                     val reservationSuccess by reservationViewModel.reservationSuccess
-                    
+
                     LaunchedEffect(reservationSuccess) {
                         if (reservationSuccess) {
                             reservationViewModel.resetSuccess()
@@ -161,7 +162,7 @@ fun NavGraph(
                         onPaymentFailure = { _ ->
                             reservationViewModel.setError("Payment failed. Please try again.")
                             navController.popBackStack()
-                        }
+                        }, amount = amount
                     )
                 }
 
@@ -179,9 +180,10 @@ fun NavGraph(
                             reservationViewModel = reservationViewModel,
                             onBackClick = onBack,
                             onClick = {
+                                total ->
                                 // Navigate to payment immediately
                                 paymentViewModel.resetPayment()
-                                navController.navigate("buy")
+                                navController.navigate("buy/${total}" )
                             },
                             onReservationSuccess = {
                                 // Handled in PaymentScreen
