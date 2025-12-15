@@ -1,0 +1,153 @@
+package com.example.projetairbnb.ui.screens
+
+import android.R.attr.fontWeight
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.example.projetairbnb.ui.theme.AirbnbTheme
+import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+
+@Composable
+fun CreateAnnouncement (
+    viewModel: ApartmentViewModel,
+    navController: NavController
+) {
+    val colors = AirbnbTheme.colors
+    val context = LocalContext.current
+
+    var title by rememberSaveable { mutableStateOf("") }
+    var rating by rememberSaveable { mutableFloatStateOf(0f) }
+    var description by rememberSaveable { mutableStateOf("") }
+    //val createdAt by remember { System.currentTimeMillis() }
+    var address by rememberSaveable { mutableStateOf("") }
+    var city by rememberSaveable { mutableStateOf("") }
+    var price by rememberSaveable { mutableStateOf("") }
+    var images by rememberSaveable { mutableStateOf("") }
+
+    Surface (
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        color = colors.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.Start
+        ) {
+            Text(
+                text = "Créer une annonce",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = title,
+                onValueChange = { title = it },
+                label = { Text("Titre") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Description")},
+                singleLine = false,
+                maxLines = 8,
+                modifier = Modifier.fillMaxWidth().height(200.dp)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = address,
+                onValueChange = { address = it },
+                label = { Text("Adresse") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = city,
+                onValueChange = { city = it },
+                label = { Text("Ville") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = price,
+                onValueChange = { newValue: String ->
+                    val filteredValue = newValue.filter { it.isDigit() || it == ',' }
+
+                    if (filteredValue.count { it == ',' } <= 1) {
+                        price = filteredValue
+                    }
+                },
+                label = { Text("Prix par nuit") },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth(fraction = 0.5f)
+                    .align(Alignment.CenterHorizontally),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+
+            Spacer(modifier = Modifier.height(30.dp))
+
+            Button(
+                onClick = {
+                    handleSubmit()
+                },
+                modifier = Modifier
+                    .fillMaxWidth(fraction = 0.7f)
+                    .align(Alignment.CenterHorizontally),
+                shape = RoundedCornerShape(12.dp)
+
+            ) {
+                Text(
+                    text = "Créer",
+                    fontSize = 22.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+private fun handleSubmit() {}
