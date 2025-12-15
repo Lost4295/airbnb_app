@@ -48,7 +48,7 @@ class ReservationViewModel(
         apartmentId: Long,
         startDate: Long,
         endDate: Long,
-        userId: Int,
+        userId: String,
         adults: Int,
         kids: Int,
         babies: Int,
@@ -111,7 +111,7 @@ class ReservationViewModel(
         apartmentId: Long,
         startDate: Long,
         endDate: Long,
-        userId: Int,
+        userId: String,
         adults: Int,
         kids: Int,
         babies: Int,
@@ -214,7 +214,7 @@ class ReservationViewModel(
         }
     }
 
-    private suspend fun loadFromLocal(userId: Int) {
+    private suspend fun loadFromLocal(userId: String) {
         Log.d(TAG, "loadFromLocal: Loading from local DB for userId=$userId")
         val localReservations = dao.getByUserId(userId)
         Log.d(TAG, "loadFromLocal: Found ${localReservations.size} local reservations")

@@ -20,7 +20,7 @@ data class LocationEntity(
     val endDate: Long,
     @ColumnInfo(name = "user_id")
     @SerializedName("user_id")
-    val userId: Int,
+    val userId: String,
     @ColumnInfo(name = "created_at")
     @SerializedName("created_at")
     val createdAt: Long,
