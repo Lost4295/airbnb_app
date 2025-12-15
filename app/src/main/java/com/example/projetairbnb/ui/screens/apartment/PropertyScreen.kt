@@ -48,12 +48,10 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 fun PropertyScreen(
     id: Int = 0,
     viewModel: ApartmentViewModel,
-    onBackClick: () -> Unit = {},
     onBookClick: () -> Unit = {},
     paddingValues: PaddingValues
 ) {
     val apartment = viewModel.apartments.find { it.id.toInt() == id }
-    var isFavorited by remember { mutableStateOf(false) }
     val colors = AirbnbTheme.colors
     if (apartment != null) {
         Column(
