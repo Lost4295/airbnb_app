@@ -264,7 +264,6 @@ fun PropertyScreenPreview() {
     PropertyScreen(
         id = 1,
         viewModel = mockViewModel,
-        onBackClick = {},
         paddingValues = PaddingValues(0.dp)
     )
 }
