@@ -48,20 +48,12 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 fun PropertyScreen(
     id: Int = 0,
     viewModel: ApartmentViewModel,
-    onBackClick: () -> Unit = {},
     onBookClick: () -> Unit = {},
     paddingValues: PaddingValues
 ) {
     val apartment = viewModel.apartments.find { it.id.toInt() == id }
-    var isFavorited by remember { mutableStateOf(false) }
     val colors = AirbnbTheme.colors
     if (apartment != null) {
-        ApartmentTopBar(
-            onBackClick = onBackClick,
-            showFavourite = true,
-            isFavorited = isFavorited,
-            onClickFavourite = { isFavorited = !isFavorited }
-        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -168,7 +160,7 @@ fun PropertyScreen(
 
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 Text(
-                    text = "About this place",
+                    text = "Description",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary
@@ -272,7 +264,6 @@ fun PropertyScreenPreview() {
     PropertyScreen(
         id = 1,
         viewModel = mockViewModel,
-        onBackClick = {},
         paddingValues = PaddingValues(0.dp)
     )
 }
