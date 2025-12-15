@@ -10,7 +10,7 @@ data class PaymentIntentRequest(
 )
 
 interface PaymentApi {
-    @POST("create_payment_intent.php")
+    @POST("create_payment_intent")
     suspend fun createPaymentIntent(
         @Body request: PaymentIntentRequest
     ): PaymentIntentResponse

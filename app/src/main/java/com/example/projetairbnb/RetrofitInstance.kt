@@ -4,7 +4,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitInstance {
-    private const val BASE_URL = "http://10.0.2.2:4242/"
+    private const val BASE_URL = "https://winning-sheep-only.ngrok-free.app"
 
     val api: PaymentApi by lazy {
         Retrofit.Builder()
