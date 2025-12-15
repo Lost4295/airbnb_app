@@ -38,7 +38,8 @@ fun ApartmentBox(
         city = "Paris",
         address = "Address",
         images = emptyList(),
-        createdAt = 98564124654
+        createdAt = 98564124654,
+        host = "jk"
     ),
     onClick: () -> Unit = {}
 ) {

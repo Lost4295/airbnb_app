@@ -246,7 +246,7 @@ private fun AmenityItem(
 @Composable
 fun PropertyScreenPreview() {
     val mockViewModel = viewModel<ApartmentViewModel>().apply {
-        apartments = mutableStateListOf<ApartmentEntity>(
+        apartments = mutableStateListOf(
             ApartmentEntity(
                 id = 1,
                 title = "Beautiful Modern Apartment",
@@ -256,7 +256,8 @@ fun PropertyScreenPreview() {
                 description = "Spacious and bright apartment in the heart of the city. Perfect for couples or small families. Close to all amenities and public transport.",
                 price = 120.0F,
                 images = listOf("https://example.com/image1.jpg"),
-                createdAt = 0L
+                createdAt = 0L,
+                host = "ijuhygv"
             )
         )
     }

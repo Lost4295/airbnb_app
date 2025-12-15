@@ -90,7 +90,8 @@ fun HomeScreenPreview() {
             images = listOf(),
             address = "123 Rue de Rivoli",
             city = "Paris",
-            createdAt = 56265986259
+            createdAt = 56265986259,
+            host="host123"
         ),
         ApartmentEntity(
             id = 2,
@@ -101,7 +102,8 @@ fun HomeScreenPreview() {
             images = listOf(),
             address = "456 Broadway",
             city = "New York",
-            createdAt = 87562598623
+            createdAt = 87562598623,
+            host="host123"
         )
     )
 

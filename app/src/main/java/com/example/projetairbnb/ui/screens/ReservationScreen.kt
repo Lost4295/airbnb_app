@@ -239,7 +239,7 @@ fun ReservationScreen(
                     babies = babies,
                     price = totalPrice,
                     onSuccess = {
-                         onClick((totalPrice*10).toInt()) // Navigate to payment
+                         onClick((totalPrice*100).toInt()) // Navigate to payment
                     },
                     onError = { errorMessage ->
                         reservationViewModel.setError(errorMessage)

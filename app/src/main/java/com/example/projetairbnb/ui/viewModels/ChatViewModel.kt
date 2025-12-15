@@ -114,7 +114,7 @@ class ChatViewModel(
 
     private fun observeUsers() {
         viewModelScope.launch {
-            chatRepository.observeUsers(myName).collect {
+            chatRepository.observeUsers(myID).collect {
                 _users.value = it
             }
         }

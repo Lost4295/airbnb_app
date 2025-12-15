@@ -18,6 +18,6 @@ interface ChatInterface {
     fun initChat(): Flow<List<ChatMessage>>
     suspend fun observeUnreadMessages(recieverId: String): Flow<Map<String, Int>>
     fun observeOtherUserTyping(conversationId: String, otherUserId: String): Flow<Boolean>
-    fun observeUsers(username: String): Flow<List<MessageUser>>
+    fun observeUsers(id: String): Flow<List<MessageUser>>
     fun loadName(uid: String): Flow<String>
 }

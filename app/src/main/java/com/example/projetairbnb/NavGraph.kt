@@ -156,7 +156,7 @@ fun NavGraph(
                         paymentSheet = paymentSheet,
                         onPaymentSuccess = {
                             paymentViewModel.resetPayment()
-                            reservationViewModel.confirmDraftReservation()
+                            reservationViewModel.confirmDraftReservation(uid)
                         },
                         onPaymentFailure = { _ ->
                             reservationViewModel.setError("Payment failed. Please try again.")

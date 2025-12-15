@@ -12,6 +12,8 @@ import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class FirebaseChatRepository : ChatInterface {
     private val db = Firebase.firestore
@@ -41,23 +43,68 @@ class FirebaseChatRepository : ChatInterface {
 
     }
 
-    override fun observeUsers(username: String): Flow<List<MessageUser>> = callbackFlow {
+    override fun observeUsers(id: String): Flow<List<MessageUser>> = callbackFlow {
         if (!MainActivity.hasNetwork) {
             Log.d("FirebaseChatRepository", "No network available, cannot observe users.")
             throw NoNetworkException("No network available", null)
         }
-        val listener = db.collection("users").addSnapshotListener { snapshot, _ ->
+        val listener = db.collection("conversations").addSnapshotListener { snapshot, _ ->
             if (snapshot != null) {
-                val list = snapshot.documents.map { doc ->
-                    if (doc.getString("username") == username) {
-                        return@map null
-                    }
-                    MessageUser(
-                        id = doc.id,
-                        username = doc.getString("username") ?: "",
+                launch {
+
+                    Log.d(
+                        "FirebaseChatRepository",
+                        "Conversation snapshot received with ${snapshot.size()} documents."
                     )
+                    val list = snapshot.documents.map { doc ->
+                        Log.d(
+                            "FirebaseChatRepository",
+                            "Processing conversation document: ${doc.id} with data: ${doc.data}"
+                        )
+                        if (doc.get("userIds") !is List<*>) {
+                            Log.d(
+                                "FirebaseChatRepository",
+                                "Document ${doc.id} has invalid userIds field, skipping."
+                            )
+                            return@map null
+                        } else if ((doc.get("userIds") as List<*>).size != 2) {
+                            Log.d(
+                                "FirebaseChatRepository",
+                                "Document ${doc.id} does not have exactly 2 user IDs, skipping."
+                            )
+                            return@map null
+                        }
+                        val userIds = doc.get("userIds") as List<*>
+                        Log.d("FirebaseChatRepository", "User IDs in conversation: $userIds")
+                        if (!userIds.contains(id)) {
+                            Log.d(
+                                "FirebaseChatRepository",
+                                "Current user ID $id not in conversation ${doc.id}, skipping."
+                            )
+                            return@map null
+                        }
+                        val otherUserId = userIds.first { it != id } as String
+                        Log.d(
+                            "FirebaseChatRepository",
+                            "Fetching user document for other user ID: $otherUserId"
+                        )
+                        val userDoc = db.collection("users").document(otherUserId).get().await()
+
+                        Log.d("FirebaseChatRepository", "Fetched user document: ${userDoc?.data}")
+                        if (userDoc == null) {
+                            Log.d(
+                                "FirebaseChatRepository",
+                                "User document for ID $otherUserId is null, skipping."
+                            )
+                            return@map null
+                        }
+                        MessageUser(
+                            id = doc.id,
+                            username = userDoc.getString("username") ?: "",
+                        )
+                    }
+                    trySend(list.filterNotNull())
                 }
-                trySend(list.filterNotNull())
             }
         }
         awaitClose { listener.remove() }
@@ -127,17 +174,17 @@ class FirebaseChatRepository : ChatInterface {
                 throw NoNetworkException("No network available", null)
             }
             val listener = db.collection("messages")
-                    .whereEqualTo("recieverId", recieverId)
-                    .whereEqualTo("read", false)
-                    .addSnapshotListener { snapshot, _ ->
-                        val map = mutableMapOf<String, Int>()
-                        snapshot?.documents?.forEach { doc ->
-                            val senderId = doc.getString("senderId") ?: return@forEach
-                            map[senderId] = (map[senderId] ?: 0) + 1
-                            Log.d("UnreadMessages", "Sender: $senderId, Count: ${map[senderId]})")
-                        }
-                        trySend(map)
+                .whereEqualTo("recieverId", recieverId)
+                .whereEqualTo("read", false)
+                .addSnapshotListener { snapshot, _ ->
+                    val map = mutableMapOf<String, Int>()
+                    snapshot?.documents?.forEach { doc ->
+                        val senderId = doc.getString("senderId") ?: return@forEach
+                        map[senderId] = (map[senderId] ?: 0) + 1
+                        Log.d("UnreadMessages", "Sender: $senderId, Count: ${map[senderId]})")
                     }
+                    trySend(map)
+                }
             awaitClose { listener.remove() }
         }
 
