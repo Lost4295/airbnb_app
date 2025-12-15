@@ -168,7 +168,7 @@ fun PropertyScreen(
 
             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                 Text(
-                    text = "About this place",
+                    text = "Description",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.textPrimary
