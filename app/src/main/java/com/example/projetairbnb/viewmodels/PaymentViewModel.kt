@@ -1,5 +1,6 @@
 package com.example.projetairbnb.viewmodels
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.projetairbnb.PaymentIntentRequest
@@ -14,26 +15,26 @@ class PaymentViewModel : ViewModel() {
     fun resetPayment() {
         _paymentState.value = PaymentState.Ready
     }
-    fun startPayment() {
+    fun startPayment(amount:Int) {
         if (_paymentState.value !is PaymentState.Ready) return
         viewModelScope.launch {
             _paymentState.value = PaymentState.Loading
             try {
-                val response = createPaymentIntent() // Implement your network call to backend here
+                val response = createPaymentIntent(amount) // Implement your network call to backend here
                 val clientSecret = response.clientSecret
                 val publishableKey = response.publishableKey
                 _paymentState.value =
                     PaymentState.ClientSecretReceived(clientSecret, publishableKey)
             } catch (e: Exception) {
+                Log.d("PaymentViewModel", "Error creating payment intent: ${e.message}")
                 _paymentState.value = PaymentState.Error(e.message ?: "Unknown error")
             }
         }
     }
 
-    private suspend fun createPaymentIntent(): PaymentIntentResponse {
-        val request = PaymentIntentRequest(amount = 1000, currency = "eur")
+    private suspend fun createPaymentIntent(amount: Int): PaymentIntentResponse {
+        val request = PaymentIntentRequest(amount = amount, currency = "eur")
         return RetrofitInstance.api.createPaymentIntent(request)
-
     }
 
     fun onPaymentSuccess() {

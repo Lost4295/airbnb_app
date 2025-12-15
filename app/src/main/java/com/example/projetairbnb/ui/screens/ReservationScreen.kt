@@ -30,13 +30,12 @@ fun ReservationScreen(
     apartment: ApartmentEntity,
     reservationViewModel: ReservationViewModel,
     onBackClick: () -> Unit,
-    onClick: () -> Unit,
+    onClick: (Int) -> Unit,
     onReservationSuccess: () -> Unit,
     paddingValues: PaddingValues,
     uid: String
 ) {
     val colors = AirbnbTheme.colors
-    val context = LocalContext.current
     val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
 
     // State
@@ -240,7 +239,7 @@ fun ReservationScreen(
                     babies = babies,
                     price = totalPrice,
                     onSuccess = {
-                         onClick() // Navigate to payment
+                         onClick((totalPrice*10).toInt()) // Navigate to payment
                     },
                     onError = { errorMessage ->
                         reservationViewModel.setError(errorMessage)
