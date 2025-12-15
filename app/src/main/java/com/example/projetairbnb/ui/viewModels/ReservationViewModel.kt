@@ -57,6 +57,10 @@ class ReservationViewModel(
         onError: (String) -> Unit
     ) {
         viewModelScope.launch {
+            if (endDate <= startDate) {
+                onError("Check-out date must be after check-in date")
+                return@launch
+            }
             _isLoading.value = true
             val existingReservations = dao.getByApartmentId(apartmentId)
             val hasOverlap = existingReservations.any { existing ->

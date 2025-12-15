@@ -131,7 +131,6 @@ fun NavGraph(
                     PropertyScreen(
                         id = id,
                         viewModel = viewModel,
-                        onBackClick = onBack,
                         onBookClick = { navController.navigate("${Destinations.RESERVATION}/$id") },
                         paddingValues = paddingValues
                     )
