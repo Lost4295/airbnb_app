@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.projetairbnb.repositories.FirebaseChatRepository
 import com.example.projetairbnb.viewmodels.PaymentState
 import com.example.projetairbnb.viewmodels.PaymentViewModel
 import com.stripe.android.PaymentConfiguration
@@ -43,6 +44,7 @@ fun PaymentScreen(
             is PaymentState.Loading -> CircularProgressIndicator()
             is PaymentState.Success -> {
                 LaunchedEffect(Unit) {
+
                     onPaymentSuccess()
                 }
                 Text("Payment Successful!")
@@ -69,7 +71,7 @@ fun PaymentScreen(
                         paymentSheet.presentWithPaymentIntent(
                             paymentIntentClientSecret = clientSecret,
                             configuration = PaymentSheet.Configuration(
-                                merchantDisplayName = "Example, Inc.",
+                                merchantDisplayName = "GimmeDatBed Inc.",
                                 allowsDelayedPaymentMethods = true
                             )
                         )

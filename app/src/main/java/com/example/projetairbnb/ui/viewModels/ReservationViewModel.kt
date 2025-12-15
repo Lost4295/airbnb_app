@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.projetairbnb.bdd.dao.LocationDao
 import com.example.projetairbnb.bdd.entity.LocationEntity
+import com.example.projetairbnb.repositories.FirebaseChatRepository
 import com.example.projetairbnb.service.ReservationService
 import com.example.projetairbnb.utils.NetworkUtils
 import kotlinx.coroutines.launch
@@ -53,6 +54,7 @@ class ReservationViewModel(
         kids: Int,
         babies: Int,
         price: Float,
+        host: String,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -83,7 +85,8 @@ class ReservationViewModel(
                     adults = adults,
                     kids = kids,
                     babies = babies,
-                    price = price
+                    price = price,
+                    host = host
                 )
                 Log.d(TAG, "verifyAndSetDraft: Draft set for apartment $apartmentId")
                 onSuccess()
@@ -92,9 +95,13 @@ class ReservationViewModel(
         }
     }
 
-    fun confirmDraftReservation() {
+    fun confirmDraftReservation(id:String) {
         draftReservation?.let { reservation ->
             Log.d(TAG, "confirmDraftReservation: Creating reservation from draft")
+            val cid = listOf(id, reservation.host).sorted().joinToString("_")
+
+
+            FirebaseChatRepository().createConversation(cid, listOf(id, reservation.host))
             createReservation(
                apartmentId = reservation.apartmentId,
                startDate = reservation.startDate,
@@ -103,7 +110,8 @@ class ReservationViewModel(
                adults = reservation.adults,
                kids = reservation.kids,
                babies = reservation.babies,
-               price = reservation.price
+               price = reservation.price,
+                host = reservation.host
             )
             draftReservation = null // Clear draft
         } ?: Log.e(TAG, "confirmDraftReservation: No draft found!")
@@ -119,7 +127,8 @@ class ReservationViewModel(
         adults: Int,
         kids: Int,
         babies: Int,
-        price: Float
+        price: Float,
+        host: String
     ) {
         Log.d(TAG, "createReservation: Starting reservation creation")
         Log.d(TAG, "createReservation: apartmentId=$apartmentId, startDate=$startDate, endDate=$endDate")
@@ -141,7 +150,8 @@ class ReservationViewModel(
                 adults = adults,
                 kids = kids,
                 babies = babies,
-                price = price
+                price = price,
+                host = host
             )
             Log.d(TAG, "createReservation: LocationEntity created: $reservation")
 

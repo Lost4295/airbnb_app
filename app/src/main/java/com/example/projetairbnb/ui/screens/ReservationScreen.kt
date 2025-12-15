@@ -243,7 +243,8 @@ fun ReservationScreen(
                     },
                     onError = { errorMessage ->
                         reservationViewModel.setError(errorMessage)
-                    }
+                    },
+                    host= apartment.host
                 )
             },
             modifier = Modifier

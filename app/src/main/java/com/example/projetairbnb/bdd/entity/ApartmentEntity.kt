@@ -22,6 +22,8 @@ data class ApartmentEntity(
     val address: String,
     @ColumnInfo(name = "city")
     val city: String,
+    @ColumnInfo(name = "host")
+    val host: String,
     @ColumnInfo(name = "price")
     val price: Float,
     @ColumnInfo(name = "images")

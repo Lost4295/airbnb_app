@@ -38,5 +38,8 @@ data class LocationEntity(
     val babies: Int,
     @ColumnInfo(name = "price")
     @SerializedName("price")
-    val price: Float
+    val price: Float,
+    @ColumnInfo(name = "host")
+    @SerializedName("host")
+    val host: String
 )

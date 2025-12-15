@@ -160,6 +160,17 @@ class FirebaseChatRepository : ChatInterface {
         awaitClose { listener.remove() }
     }
 
+    fun createConversation(conversationId: String, userIds: List<String>) {
+        if (!MainActivity.hasNetwork) {
+            Log.d("FirebaseChatRepository", "No network available, cannot create conversation.")
+            throw NoNetworkException("No network available", null)
+        }
+        val conversationData = hashMapOf(
+            "userIds" to userIds
+        )
+        db.collection("conversations").document(conversationId).set(conversationData)
+    }
+
 
     override fun loadName(uid: String): Flow<String> = callbackFlow {
         if (!MainActivity.hasNetwork) {
