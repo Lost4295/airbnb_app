@@ -56,12 +56,6 @@ fun PropertyScreen(
     var isFavorited by remember { mutableStateOf(false) }
     val colors = AirbnbTheme.colors
     if (apartment != null) {
-        ApartmentTopBar(
-            onBackClick = onBackClick,
-            showFavourite = true,
-            isFavorited = isFavorited,
-            onClickFavourite = { isFavorited = !isFavorited }
-        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
