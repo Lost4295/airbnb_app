@@ -25,7 +25,6 @@ import com.example.projetairbnb.ui.screens.CreateAnnouncement
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
 import com.example.projetairbnb.ui.screens.MyReservationsScreen
-import com.example.projetairbnb.ui.screens.MyReservationsScreen
 import com.example.projetairbnb.ui.screens.PaymentScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.ReservationScreen
@@ -195,7 +194,8 @@ fun NavGraph(
 
                     CreateAnnouncement(
                         viewModel,
-                        navController = navController
+                        navController = navController,
+                        uid = uid
                     )
 
                 }
@@ -237,7 +237,7 @@ fun NavGraph(
                         reservationViewModel = reservationViewModel,
                         apartmentViewModel = viewModel,
                         paddingValues = paddingValues,
-                        onBackClick = onBack
+                        userId = uid
                     )
                 }
             }

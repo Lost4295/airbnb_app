@@ -51,7 +51,6 @@ class FirebaseChatRepository : ChatInterface {
         val listener = db.collection("conversations").addSnapshotListener { snapshot, _ ->
             if (snapshot != null) {
                 launch {
-
                     Log.d(
                         "FirebaseChatRepository",
                         "Conversation snapshot received with ${snapshot.size()} documents."
@@ -99,7 +98,7 @@ class FirebaseChatRepository : ChatInterface {
                             return@map null
                         }
                         MessageUser(
-                            id = doc.id,
+                            id = otherUserId,
                             username = userDoc.getString("username") ?: "",
                         )
                     }
@@ -131,10 +130,8 @@ class FirebaseChatRepository : ChatInterface {
             Log.d("FirebaseChatRepository", "No network available, cannot register user.")
             throw NoNetworkException("No network available", null)
         }
-        val userMap = hashMapOf(
-            "username" to username
-        )
-        db.collection("users").document(myID).set(userMap)
+        if (username.isBlank()) return
+        db.collection("users").document(myID).update("username", username)
     }
 
 

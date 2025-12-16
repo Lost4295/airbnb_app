@@ -17,9 +17,21 @@ class UidViewModel(
         ""
     )
 
+    val name = dataStoreManager.nameFlow.stateIn(
+        viewModelScope,
+        SharingStarted.Lazily,
+        ""
+    )
+
     fun modifyUid(uid: String) {
         viewModelScope.launch {
             dataStoreManager.saveUid(uid)
+        }
+    }
+
+    fun modifyName(name: String) {
+        viewModelScope.launch {
+            dataStoreManager.saveName(name)
         }
     }
 

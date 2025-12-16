@@ -37,6 +37,7 @@ import com.example.projetairbnb.ui.viewModels.PaymentViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import com.google.firebase.messaging.FirebaseMessaging
 import com.stripe.android.paymentsheet.PaymentSheet
@@ -127,6 +128,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                 if (uid == "") {
                     LoginSignupScreen({ user ->
                         uidViewModel.modifyUid(user.uid)
+                        uidViewModel.modifyName(Firebase.auth.currentUser?.displayName ?: connectedUser?.email.toString().substringBefore('@'))
                         connectedUser = user
                         FirebaseMessaging.getInstance().token.addOnCompleteListener {
                             val token = it.result
@@ -139,7 +141,9 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
                     })
                 } else {
-                    val name = connectedUser?.email.toString().substringBefore('@')
+                    uidViewModel.modifyName(Firebase.auth.currentUser?.displayName ?: connectedUser?.email.toString().substringBefore('@'))
+                    val name = uidViewModel.name.collectAsState().value
+
                     chatViewModel =
                         ViewModelProvider(
                             this,

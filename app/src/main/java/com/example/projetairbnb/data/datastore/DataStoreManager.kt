@@ -15,10 +15,18 @@ class DataStoreManager(val context: Context) {
     var uidFlow: Flow<String> = context.dataStore.data.map { preferences ->
         preferences[UserPreferences.UID] ?: ""
     }
+    var nameFlow: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[UserPreferences.NAME] ?: ""
+    }
 
     suspend fun saveUid(newState: String) {
         context.dataStore.edit { preferences ->
             preferences[UserPreferences.UID] = newState
+        }
+    }
+    suspend fun saveName(newState: String) {
+        context.dataStore.edit { preferences ->
+            preferences[UserPreferences.NAME] = newState
         }
     }
 }
