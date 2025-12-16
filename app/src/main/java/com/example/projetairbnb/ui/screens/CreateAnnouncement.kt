@@ -1,5 +1,6 @@
 package com.example.projetairbnb.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +39,7 @@ fun CreateAnnouncement (
     navController: NavController
 ) {
     val colors = AirbnbTheme.colors
+    val context = LocalContext.current
 
     var title by rememberSaveable { mutableStateOf("") }
     var rating by rememberSaveable { mutableFloatStateOf(0f) }
@@ -132,11 +134,32 @@ fun CreateAnnouncement (
             Button(
                 onClick = {
                     if (title.isBlank()) {
+                        Toast.makeText(context, "Le titre est requis.", Toast.LENGTH_LONG).show()
+                        return@Button
+                    }
+
+                    if (description.isBlank()) {
+                        Toast.makeText(context, "La description est requise.", Toast.LENGTH_LONG).show()
+                        return@Button
+                    }
+
+                    if (address.isBlank()) {
+                        Toast.makeText(context, "L'adresse est requise.", Toast.LENGTH_LONG).show()
+                        return@Button
+                    }
+
+                    if (city.isBlank()) {
+                        Toast.makeText(context, "La ville est requise.", Toast.LENGTH_LONG).show()
                         return@Button
                     }
 
                     val priceNormalized = price.replace(',', '.')
                     val priceFloat = priceNormalized.toFloatOrNull() ?: 0f
+                    if (priceFloat == null || priceFloat <= 0f) {
+                        Toast.makeText(context, "Le prix doit être un nombre supérieur à 0.", Toast.LENGTH_LONG).show()
+                        return@Button
+                    }
+
                     val imagesList = images
                         .split(",")
                         .map { it.trim() }
@@ -159,6 +182,7 @@ fun CreateAnnouncement (
                     )
 
                     viewModel.addApartment(apartment)
+                    Toast.makeText(context, "Annonce créée.", Toast.LENGTH_LONG).show()
                     navController.popBackStack()
                 },
                 modifier = Modifier
