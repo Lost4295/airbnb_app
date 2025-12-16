@@ -1,7 +1,6 @@
 package com.example.projetairbnb.ui.screens
 
 import android.app.DatePickerDialog
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -31,11 +30,12 @@ fun ReservationScreen(
     apartment: ApartmentEntity,
     reservationViewModel: ReservationViewModel,
     onBackClick: () -> Unit,
+    onClick: (Int) -> Unit,
     onReservationSuccess: () -> Unit,
-    paddingValues: PaddingValues
+    paddingValues: PaddingValues,
+    uid: String
 ) {
     val colors = AirbnbTheme.colors
-    val context = LocalContext.current
     val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
 
     // State
@@ -229,15 +229,22 @@ fun ReservationScreen(
         // Reserve Button
         Button(
             onClick = {
-                reservationViewModel.createReservation(
+                reservationViewModel.verifyAndSetDraft(
                     apartmentId = apartment.id,
                     startDate = startDate,
                     endDate = endDate,
-                    tenantId = 1, // TODO: Get actual user ID
+                    userId = uid,
                     adults = adults,
                     kids = kids,
                     babies = babies,
-                    price = totalPrice
+                    price = totalPrice,
+                    onSuccess = {
+                         onClick((totalPrice*100).toInt()) // Navigate to payment
+                    },
+                    onError = { errorMessage ->
+                        reservationViewModel.setError(errorMessage)
+                    },
+                    host= apartment.host
                 )
             },
             modifier = Modifier

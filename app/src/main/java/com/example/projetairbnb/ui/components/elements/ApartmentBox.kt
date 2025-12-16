@@ -38,7 +38,8 @@ fun ApartmentBox(
         city = "Paris",
         address = "Address",
         images = emptyList(),
-        createdAt = 98564124654
+        createdAt = 98564124654,
+        host = "jk"
     ),
     onClick: () -> Unit = {}
 ) {
@@ -63,9 +64,14 @@ fun ApartmentBox(
                     .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .background(colors.divider)
             ) {
+
                 val imageRes = remember(apartment.images) {
-                    apartment.images.firstOrNull()?.let { name ->
-                        context.resources.getIdentifier(name, "drawable", context.packageName)
+                    apartment.images.firstOrNull()?.let { imageName ->
+                        context.resources.getIdentifier(
+                            imageName.split(".").firstOrNull() ?: imageName,
+                            "drawable",
+                            context.packageName
+                        )
                     }
                 }
 

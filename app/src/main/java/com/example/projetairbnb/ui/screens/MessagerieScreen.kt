@@ -1,5 +1,6 @@
 package com.example.projetairbnb.ui.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
@@ -65,10 +67,13 @@ fun MessagerieScreen(
     }
     val users by viewModel.users.collectAsState()
     val unreadByUser by viewModel.unreadByUser.collectAsState()
-
+    LaunchedEffect(Unit) {
+        viewModel.observeUsers()
+    }
     LazyColumn {
         items(users) { user ->
             val cid = listOf(id, user.id).sorted().joinToString("_")
+            Log.d("MessagerieScreen", "Computed conversation ID: $cid for user ID: ${user.id}")
             val unreadCount = unreadByUser[user.id] ?: -1
             UserRow(user, onClick = {
                 viewModel.markMessagesAsRead(user.id)

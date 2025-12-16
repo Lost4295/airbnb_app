@@ -19,8 +19,8 @@ interface LocationDao {
     @Query("SELECT * FROM locations WHERE appartement_id = :apartmentId")
     suspend fun getByApartmentId(apartmentId: Long): List<LocationEntity>
 
-    @Query("SELECT * FROM locations WHERE tenant_id = :userId")
-    suspend fun getByUserId(userId: Int): List<LocationEntity>
+    @Query("SELECT * FROM locations WHERE user_id = :userId")
+    suspend fun getByUserId(userId: String): List<LocationEntity>
 
     @Insert
     suspend fun insert(vararg reservations: LocationEntity)

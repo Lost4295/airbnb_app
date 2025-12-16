@@ -30,6 +30,8 @@ class ApartmentViewModel(
 
     private val _apartments = mutableStateListOf<ApartmentEntity>()
     var apartments = _apartments
+    val user1Id = "GBtEwaoczEYpkI879eCH4FfWHwg2"
+    val user2Id = "KZvpEdIYIARnHieX0trirjNCmLi2"
 
     // Hardcoded mock data for testing until database is ready
     private val mockApartments = listOf(
@@ -42,7 +44,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "123 Rue de Rivoli",
             city = "Paris",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user1Id
         ),
         ApartmentEntity(
             2,
@@ -53,7 +56,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "456 Broadway",
             city = "New York",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user1Id
 
         ),
         ApartmentEntity(
@@ -65,7 +69,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "789 Ocean Drive",
             city = "Miami",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user1Id
 
         ),
         ApartmentEntity(
@@ -77,7 +82,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "321 Mountain Road",
             city = "Denver",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user2Id
 
         ),
         ApartmentEntity(
@@ -89,7 +95,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "555 Sunset Blvd",
             city = "Los Angeles",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user2Id
 
         ),
         ApartmentEntity(
@@ -101,7 +108,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "10 Avenue de la Bourdonnais",
             city = "Paris",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user2Id
 
         )
     )
@@ -198,6 +206,7 @@ class ApartmentViewModel(
 
             if (hasNetwork()) {
                 // Mode ONLINE : Ajouter via l'API
+                Log.d("AddApartment", "Mode ONLINE : ajout via l'API")
                 try {
                     val addedApartment = apiService.addApartment(apartment)
 
@@ -209,11 +218,14 @@ class ApartmentViewModel(
 
                 } catch (e: Exception) {
                     handleApiError(e)
+                    Log.e("AddApartment", error.value!!)
+                    Log.d("AddApartment", "Fallback : ajout local")
                     // Fallback : Sauvegarder localement
                     addApartmentLocally(apartment)
                 }
             } else {
                 // Mode OFFLINE : Sauvegarder localement
+                Log.d("AddApartment", "Mode OFFLINE : ajout local")
                 addApartmentLocally(apartment)
             }
 

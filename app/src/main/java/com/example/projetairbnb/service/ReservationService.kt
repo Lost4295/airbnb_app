@@ -19,7 +19,7 @@ interface ReservationService {
     suspend fun getReservationsByApartment(@Path("apartmentId") apartmentId: Long): ReservationResponse
 
     @GET("locations/user/{userId}")
-    suspend fun getReservationsByUser(@Path("userId") userId: Int): ReservationResponse
+    suspend fun getReservationsByUser(@Path("userId") userId: String): ReservationResponse
 
     @POST("locations")
     suspend fun createReservation(@Body reservation: LocationEntity): LocationEntity

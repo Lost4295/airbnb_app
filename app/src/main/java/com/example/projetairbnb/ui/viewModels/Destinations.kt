@@ -10,4 +10,5 @@ object Destinations {
     const val MESSAGERIE = "messagerie"
     const val CONVERSATION = "conversation"
     const val PROFILE = "profile"
+    const val LOADING = "loading"
 }

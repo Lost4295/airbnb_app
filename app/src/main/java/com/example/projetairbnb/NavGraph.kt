@@ -1,8 +1,6 @@
 package com.example.projetairbnb
 
-import AppDatabase
 import android.Manifest
-import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,7 +18,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.projetairbnb.notifications.NotificationHandler
 import com.example.projetairbnb.ui.components.bars.DynamicFooter
 import com.example.projetairbnb.ui.components.bars.DynamicTopBar
 import com.example.projetairbnb.ui.screens.ConversationScreen
@@ -28,6 +25,7 @@ import com.example.projetairbnb.ui.screens.CreateAnnouncement
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
 import com.example.projetairbnb.ui.screens.MyReservationsScreen
+import com.example.projetairbnb.ui.screens.PaymentScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.ReservationScreen
 import com.example.projetairbnb.ui.screens.apartment.PropertyScreen
@@ -39,19 +37,22 @@ import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
-
+import com.example.projetairbnb.ui.viewModels.PaymentViewModel
+import com.example.projetairbnb.ui.viewModels.UidViewModel
+import com.stripe.android.paymentsheet.PaymentSheet
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun NavGraph(
     viewModel: ApartmentViewModel,
     chatViewModel: ChatViewModel,
-    db: AppDatabase,
     uid: String,
     myName: String,
-    applicationContext: Context,
-    hasUnread:Boolean,
+    hasUnread: Boolean,
     reservationViewModel: ReservationViewModel,
+    paymentViewModel: PaymentViewModel,
+    paymentSheet: PaymentSheet,
+    uidViewModel: UidViewModel
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = { navController.navigate(Destinations.HOMEPAGE) }
@@ -63,7 +64,6 @@ fun NavGraph(
     var searchQuery by remember { mutableStateOf("") }
     val postNotificationPermission =
         rememberPermissionState(permission = Manifest.permission.POST_NOTIFICATIONS)
-    val notificationHandler = NotificationHandler(applicationContext)
 
     LaunchedEffect(key1 = true) {
         if (!postNotificationPermission.status.isGranted) {
@@ -106,7 +106,7 @@ fun NavGraph(
         ) {
             NavHost(
                 navController = navController,
-                startDestination = Destinations.HOMEPAGE
+                startDestination = Destinations.LOADING
             ) {
                 composable(Destinations.HOMEPAGE) {
                     HomepageScreen(
@@ -126,9 +126,40 @@ fun NavGraph(
                     PropertyScreen(
                         id = id,
                         viewModel = viewModel,
-                        onBackClick = onBack,
                         onBookClick = { navController.navigate("${Destinations.RESERVATION}/$id") },
                         paddingValues = paddingValues
+                    )
+                }
+
+                composable(
+                    route = "buy/{amount}",
+                    arguments = listOf(navArgument(name = "amount") {
+                        type = NavType.IntType
+                    })
+                ) { entry ->
+                    val amount = entry.arguments?.getInt("amount") ?: -1
+                    val reservationSuccess by reservationViewModel.reservationSuccess
+
+                    LaunchedEffect(reservationSuccess) {
+                        if (reservationSuccess) {
+                            reservationViewModel.resetSuccess()
+                            navController.navigate(Destinations.HOMEPAGE) {
+                                popUpTo(Destinations.HOMEPAGE) { inclusive = true }
+                            }
+                        }
+                    }
+
+                    PaymentScreen(
+                        viewModel = paymentViewModel,
+                        paymentSheet = paymentSheet,
+                        onPaymentSuccess = {
+                            paymentViewModel.resetPayment()
+                            reservationViewModel.confirmDraftReservation(uid)
+                        },
+                        onPaymentFailure = { _ ->
+                            reservationViewModel.setError("Payment failed. Please try again.")
+                            navController.popBackStack()
+                        }, amount = amount
                     )
                 }
 
@@ -145,12 +176,17 @@ fun NavGraph(
                             apartment = apartment,
                             reservationViewModel = reservationViewModel,
                             onBackClick = onBack,
-                            onReservationSuccess = {
-                                navController.navigate(Destinations.HOMEPAGE) {
-                                    popUpTo(Destinations.HOMEPAGE) { inclusive = true }
-                                }
+                            onClick = {
+                                total ->
+                                // Navigate to payment immediately
+                                paymentViewModel.resetPayment()
+                                navController.navigate("buy/${total}" )
                             },
-                            paddingValues = paddingValues
+                            onReservationSuccess = {
+                                // Handled in PaymentScreen
+                            },
+                            paddingValues = paddingValues,
+                            uid = uid,
                         )
                     }
                 }
@@ -158,7 +194,8 @@ fun NavGraph(
 
                     CreateAnnouncement(
                         viewModel,
-                        navController = navController
+                        navController = navController,
+                        uid = uid
                     )
 
                 }
@@ -189,14 +226,18 @@ fun NavGraph(
                     ProfileScreen(
                         paddingValues = paddingValues,
                         navController = navController,
-                    )
+                        uidViewModel = uidViewModel
+                        )
+                }
+                composable(Destinations.LOADING) {
+                    navController.navigate(Destinations.HOMEPAGE)
                 }
                 composable(Destinations.MY_RESERVATIONS) {
                     MyReservationsScreen(
                         reservationViewModel = reservationViewModel,
                         apartmentViewModel = viewModel,
                         paddingValues = paddingValues,
-                        onBackClick = onBack
+                        userId = uid
                     )
                 }
             }

@@ -72,6 +72,9 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    implementation(libs.stripe.android)
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
 
     // Navigation Compose
     implementation(libs.androidx.navigation.compose)

@@ -112,7 +112,8 @@ fun ApartmentListPreview() {
                 city = "Paris",
                 address = "123 Main St, Paris",
                 images = listOf(),
-                createdAt = 456236
+                createdAt = 456236,
+                host = "ijuhyg"
             ),
             ApartmentEntity(
                 id = 2,
@@ -123,7 +124,8 @@ fun ApartmentListPreview() {
                 city = "Nice",
                 address = "456 Beach Rd, Nice",
                 images = listOf(),
-                createdAt = 456236
+                createdAt = 456236,
+                host = "qwerty"
             )
         )
     )

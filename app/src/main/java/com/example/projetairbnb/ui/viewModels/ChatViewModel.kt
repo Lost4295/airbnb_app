@@ -30,7 +30,7 @@ class ChatViewModel(
     private val _allMessages = MutableStateFlow<List<ChatMessage>>(emptyList())
 
     private val _otherUserTyping = MutableStateFlow(false)
-    open val otherUserTyping = _otherUserTyping.asStateFlow()
+     val otherUserTyping = _otherUserTyping.asStateFlow()
     private val _usernames = MutableStateFlow<Map<String, String>>(emptyMap())
     val usernames = _usernames.asStateFlow()
 
@@ -112,9 +112,9 @@ class ChatViewModel(
         chatRepository.registerUser(myName, myID)
     }
 
-    private fun observeUsers() {
+    fun observeUsers() {
         viewModelScope.launch {
-            chatRepository.observeUsers(myName).collect {
+            chatRepository.observeUsers(myID).collect {
                 _users.value = it
             }
         }

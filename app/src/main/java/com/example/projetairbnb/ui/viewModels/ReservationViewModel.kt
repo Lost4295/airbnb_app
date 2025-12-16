@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.projetairbnb.bdd.dao.LocationDao
 import com.example.projetairbnb.bdd.entity.LocationEntity
+import com.example.projetairbnb.repositories.FirebaseChatRepository
 import com.example.projetairbnb.service.ReservationService
 import com.example.projetairbnb.utils.NetworkUtils
 import kotlinx.coroutines.launch
@@ -41,21 +42,97 @@ class ReservationViewModel(
     private val _reservationSuccess = mutableStateOf(false)
     val reservationSuccess = _reservationSuccess
 
+    // Draft reservation for payment flow
+    private var draftReservation: LocationEntity? = null
+
+    fun verifyAndSetDraft(
+        apartmentId: Long,
+        startDate: Long,
+        endDate: Long,
+        userId: String,
+        adults: Int,
+        kids: Int,
+        babies: Int,
+        price: Float,
+        host: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        viewModelScope.launch {
+            if (endDate <= startDate) {
+                onError("Check-out date must be after check-in date")
+                return@launch
+            }
+            _isLoading.value = true
+            val existingReservations = dao.getByApartmentId(apartmentId)
+            val hasOverlap = existingReservations.any { existing ->
+                // Check if new range overlaps with existing range
+                // (StartA <= EndB) and (EndA >= StartB)
+                val overlap = (startDate < existing.endDate) && (endDate > existing.startDate)
+                overlap
+            }
+
+            if (hasOverlap) {
+                onError("These dates are already booked.")
+            } else {
+                draftReservation = LocationEntity(
+                    apartmentId = apartmentId,
+                    startDate = startDate,
+                    endDate = endDate,
+                    userId = userId,
+                    createdAt = System.currentTimeMillis(),
+                    updatedAt = System.currentTimeMillis(),
+                    adults = adults,
+                    kids = kids,
+                    babies = babies,
+                    price = price,
+                    host = host
+                )
+                Log.d(TAG, "verifyAndSetDraft: Draft set for apartment $apartmentId")
+                onSuccess()
+            }
+            _isLoading.value = false
+        }
+    }
+
+    fun confirmDraftReservation(id:String) {
+        draftReservation?.let { reservation ->
+            Log.d(TAG, "confirmDraftReservation: Creating reservation from draft")
+            val cid = listOf(id, reservation.host).sorted().joinToString("_")
+
+
+            FirebaseChatRepository().createConversation(cid, listOf(id, reservation.host))
+            createReservation(
+               apartmentId = reservation.apartmentId,
+               startDate = reservation.startDate,
+               endDate = reservation.endDate,
+               userId = reservation.userId,
+               adults = reservation.adults,
+               kids = reservation.kids,
+               babies = reservation.babies,
+               price = reservation.price,
+                host = reservation.host
+            )
+            draftReservation = null // Clear draft
+        } ?: Log.e(TAG, "confirmDraftReservation: No draft found!")
+    }
+
     // ========== CREATE RESERVATION ==========
 
     fun createReservation(
         apartmentId: Long,
         startDate: Long,
         endDate: Long,
-        tenantId: Int,
+        userId: String,
         adults: Int,
         kids: Int,
         babies: Int,
-        price: Float
+        price: Float,
+        host: String
     ) {
         Log.d(TAG, "createReservation: Starting reservation creation")
         Log.d(TAG, "createReservation: apartmentId=$apartmentId, startDate=$startDate, endDate=$endDate")
-        Log.d(TAG, "createReservation: tenantId=$tenantId, adults=$adults, kids=$kids, babies=$babies, price=$price")
+        Log.d(TAG, "createReservation: userId=$userId, adults=$adults, kids=$kids, babies=$babies, price=$price")
 
         viewModelScope.launch {
             _isLoading.value = true
@@ -67,13 +144,14 @@ class ReservationViewModel(
                 apartmentId = apartmentId,
                 startDate = startDate,
                 endDate = endDate,
-                tenantId = tenantId,
+                userId = userId,
                 createdAt = currentTime,
                 updatedAt = currentTime,
                 adults = adults,
                 kids = kids,
                 babies = babies,
-                price = price
+                price = price,
+                host = host
             )
             Log.d(TAG, "createReservation: LocationEntity created: $reservation")
 
@@ -91,7 +169,7 @@ class ReservationViewModel(
                     _error.value = "Reservation created successfully"
                     Log.d(TAG, "createReservation: Reservation completed successfully")
                 } catch (e: Exception) {
-                    Log.e(TAG, "createReservation: API error - ${e.message}", e)
+                    Log.e(TAG, "createReservation: API error - ${e.stackTraceToString()}", e)
                     handleApiError(e)
                     createReservationLocally(reservation)
                 }
@@ -117,7 +195,7 @@ class ReservationViewModel(
 
     // ========== LOAD RESERVATIONS ==========
 
-    fun loadUserReservations(userId: Int) {
+    fun loadUserReservations(userId: String) {
         Log.d(TAG, "loadUserReservations: Loading reservations for userId=$userId")
         
         viewModelScope.launch {
@@ -131,6 +209,7 @@ class ReservationViewModel(
                     Log.d(TAG, "loadUserReservations: API success - ${response.data.size} reservations")
                     
                     _reservations.clear()
+
                     _reservations.addAll(response.data)
                     _isOffline.value = false
                     Log.d(TAG, "loadUserReservations: Reservations loaded from API")
@@ -150,7 +229,7 @@ class ReservationViewModel(
         }
     }
 
-    private suspend fun loadFromLocal(userId: Int) {
+    private suspend fun loadFromLocal(userId: String) {
         Log.d(TAG, "loadFromLocal: Loading from local DB for userId=$userId")
         val localReservations = dao.getByUserId(userId)
         Log.d(TAG, "loadFromLocal: Found ${localReservations.size} local reservations")
@@ -239,6 +318,10 @@ class ReservationViewModel(
         val networkAvailable = NetworkUtils.isNetworkAvailable(context)
         Log.d(TAG, "hasNetwork: $networkAvailable")
         return networkAvailable
+    }
+
+    fun setError(message: String) {
+        _error.value = message
     }
 
     fun clearError() {

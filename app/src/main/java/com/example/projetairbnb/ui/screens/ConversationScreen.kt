@@ -1,6 +1,5 @@
 package com.example.projetairbnb.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,13 +9,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -28,18 +25,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.projetairbnb.MainActivity
 import com.example.projetairbnb.R
-import com.example.projetairbnb.notifications.NotificationHandler
 import com.example.projetairbnb.ui.components.ChatMessage
 import com.example.projetairbnb.ui.components.elements.ChatBubble
 import com.example.projetairbnb.ui.components.elements.TypingIndicator
-import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.google.firebase.Firebase
@@ -99,7 +93,7 @@ fun ConversationScreen(
         Firebase.firestore
             .collection("conversations")
             .document(conversationId)
-            .collection("typing")
+            .collection("userIds")
             .document(uid)
             .set(data, SetOptions.merge())
         typingJob = launch {
@@ -107,7 +101,7 @@ fun ConversationScreen(
             Firebase.firestore
                 .collection("conversations")
                 .document(conversationId)
-                .collection("typing")
+                .collection("userIds")
                 .document(uid)
                 .set(mapOf("isTyping" to false), SetOptions.merge())
         }

@@ -107,7 +107,8 @@ fun ApartmentBottomBarPreview() {
         city = "Paris",
         address = "123 Main St",
         images = listOf(),
-        createdAt = 1625155200000L
+        createdAt = 1625155200000L,
+        host = "host123"
     )
     ApartmentBottomBar(apartment)
 }

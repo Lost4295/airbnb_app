@@ -5,13 +5,12 @@ import AppDatabase
 import RetrofitInstance
 import android.app.NotificationChannel
 import android.app.NotificationManager
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,37 +23,52 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.room.Room
+import com.example.projetairbnb.data.datastore.DataStoreManager
+import com.example.projetairbnb.repositories.FirebaseChatRepository
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
-import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModelFactory
+import com.example.projetairbnb.ui.viewModels.ReservationViewModel
+import com.example.projetairbnb.ui.viewModels.UidViewModel
 import com.example.projetairbnb.utils.NetworkUtils
+import com.example.projetairbnb.ui.viewModels.PaymentViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import com.google.firebase.messaging.FirebaseMessaging
-import com.example.projetairbnb.repositories.FirebaseChatRepository
+import com.stripe.android.paymentsheet.PaymentSheet
+import com.stripe.android.paymentsheet.PaymentSheet.Builder
+import com.stripe.android.paymentsheet.PaymentSheetResult
+
 
 open class MainActivity : ComponentActivity(), LifecycleObserver {
     private lateinit var viewModel: ApartmentViewModel
     private lateinit var reservationViewModel: ReservationViewModel
     private lateinit var db: AppDatabase
 
+    private lateinit var paymentSheet: PaymentSheet
+    private val paymentViewModel: PaymentViewModel by viewModels()
+
+
     private lateinit var chatViewModel: ChatViewModel
+
+    private lateinit var uidViewModel : UidViewModel
 
     companion object {
         var isVisible = false
         var hasNetwork = true
     }
 
-    fun hasNetwork(): Unit {
+    fun hasNetwork() {
         hasNetwork = NetworkUtils.isNetworkAvailable(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        paymentSheet = Builder(::onPaymentResult).build(this)
         super.onCreate(savedInstanceState)
         ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycleObserver())
 
@@ -84,6 +98,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
             apiService = RetrofitInstance.apartmentApi,
             context = this
         )
+        uidViewModel =UidViewModel(DataStoreManager(this))
         hasNetwork()
         NetworkUtils.observeNetworkChanges(
             context = this,
@@ -105,18 +120,20 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
         enableEdgeToEdge()
         setContent {
-            var uid by remember { mutableStateOf<String?>(null) }
             var connectedUser by remember { mutableStateOf<FirebaseUser?>(null) }
             ProjetAirBnbTheme {
                 Log.d("theme", "Dark mode is ${isSystemInDarkTheme()}")
-                if (uid == null) {
+                val uid = uidViewModel.uid.collectAsState().value
+
+                if (uid == "") {
                     LoginSignupScreen({ user ->
-                        uid = user.uid
+                        uidViewModel.modifyUid(user.uid)
+                        uidViewModel.modifyName(Firebase.auth.currentUser?.displayName ?: connectedUser?.email.toString().substringBefore('@'))
                         connectedUser = user
                         FirebaseMessaging.getInstance().token.addOnCompleteListener {
                             val token = it.result
                             Firebase.firestore.collection("users")
-                                .document(uid!!)
+                                .document(user.uid)
                                 .update("fcmToken", token)
                             Log.d("FCM_TOKEN", "Token = ${it.result}")
 
@@ -124,12 +141,14 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
                     })
                 } else {
-                    val name = connectedUser?.email.toString().substringBefore('@')
+                    uidViewModel.modifyName(Firebase.auth.currentUser?.displayName ?: connectedUser?.email.toString().substringBefore('@'))
+                    val name = uidViewModel.name.collectAsState().value
+
                     chatViewModel =
                         ViewModelProvider(
                             this,
                             ChatViewModelFactory(
-                                uid!!, name,
+                                uid, name,
                                 FirebaseChatRepository()
                             )
                         )[ChatViewModel::class.java]
@@ -141,18 +160,43 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
                     NavGraph(
                         viewModel = viewModel,
-                        db = db,
                         chatViewModel = chatViewModel,
-                        uid = uid!!,
-                        applicationContext = applicationContext,
+                        uid = uid,
                         reservationViewModel = reservationViewModel,
                         myName = name,
-                        hasUnread = hasUnread
+                        hasUnread = hasUnread,
+                        paymentViewModel = paymentViewModel,
+                        paymentSheet = paymentSheet,
+                        uidViewModel = uidViewModel
                     )
                 }
             }
         }
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+    }
+
+    private fun onPaymentResult(paymentSheetResult: PaymentSheetResult) {
+        when (paymentSheetResult) {
+            is PaymentSheetResult.Completed -> {
+                // Handle successful payment
+                paymentViewModel.onPaymentSuccess()
+            }
+
+            is PaymentSheetResult.Canceled -> {
+                // Handle payment cancellation
+                paymentViewModel.onPaymentCancelled()
+            }
+
+            is PaymentSheetResult.Failed -> {
+                // Handle payment failure
+                Log.d("Payment", "Payment failed: ${paymentSheetResult.error.message}")
+                paymentViewModel.onPaymentFailed(paymentSheetResult.error.message)
+            }
+        }
     }
 
     class AppLifecycleObserver : DefaultLifecycleObserver {

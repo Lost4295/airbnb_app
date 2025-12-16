@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.bdd.entity.LocationEntity
+import com.example.projetairbnb.ui.theme.AirbnbColors
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
@@ -31,12 +32,12 @@ fun MyReservationsScreen(
     reservationViewModel: ReservationViewModel,
     apartmentViewModel: ApartmentViewModel,
     paddingValues: PaddingValues,
-    onBackClick: () -> Unit
+    userId: String
 ) {
     val colors = AirbnbTheme.colors
     val reservations = reservationViewModel.reservations
-    val apartments = apartmentViewModel.apartments
     val isLoading by reservationViewModel.isLoading
+    val apartments = apartmentViewModel.apartments
     val error by reservationViewModel.error
     val isOffline by reservationViewModel.isOffline
 
@@ -44,7 +45,7 @@ fun MyReservationsScreen(
     var reservationToCancel by remember { mutableStateOf<LocationEntity?>(null) }
 
     LaunchedEffect(Unit) {
-        reservationViewModel.loadUserReservations(1)
+        reservationViewModel.loadUserReservations(userId)
     }
 
     Surface(
@@ -210,7 +211,7 @@ fun MyReservationsScreen(
 private fun ReservationCard(
     reservation: LocationEntity,
     apartment: ApartmentEntity?,
-    colors: com.example.projetairbnb.ui.theme.AirbnbColors,
+    colors: AirbnbColors,
     onCancelClick: () -> Unit
 ) {
     val dateFormat = SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
@@ -229,6 +230,8 @@ private fun ReservationCard(
             modifier = Modifier.padding(16.dp)
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -305,49 +308,50 @@ private fun ReservationCard(
                         if (reservation.babies > 0) append(", ${reservation.babies} infant${if (reservation.babies > 1) "s" else ""}")
                     },
                     fontSize = 14.sp,
-                    color = colors.textPrimary
+                    color = colors.textPrimary,
+                    fontWeight = FontWeight.Medium
                 )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            HorizontalDivider(color = colors.divider)
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1)),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CreditCard,
-                        contentDescription = null,
-                        tint = Color(0xFFFF9800),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                        Text(
-                            text = "Payment pending",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color(0xFFE65100)
-                        )
-                        Text(
-                            text = "TODO: Integrate payment gateway here",
-                            fontSize = 11.sp,
-                            color = Color(0xFFFF9800)
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
+//            HorizontalDivider(color = colors.divider)
+//
+//            Spacer(modifier = Modifier.height(12.dp))
+//
+//            Card(
+//                modifier = Modifier.fillMaxWidth(),
+//                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1)),
+//                shape = RoundedCornerShape(8.dp)
+//            ) {
+//                Row(
+//                    modifier = Modifier.padding(12.dp),
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    Icon(
+//                        imageVector = Icons.Default.CreditCard,
+//                        contentDescription = null,
+//                        tint = Color(0xFFFF9800),
+//                        modifier = Modifier.size(20.dp)
+//                    )
+//                    Spacer(modifier = Modifier.width(8.dp))
+//                    Column {
+//                        Text(
+//                            text = "Payment pending",
+//                            fontSize = 14.sp,
+//                            fontWeight = FontWeight.Medium,
+//                            color = Color(0xFFE65100)
+//                        )
+//                        Text(
+//                            text = "TODO: Integrate payment gateway here",
+//                            fontSize = 11.sp,
+//                            color = Color(0xFFFF9800)
+//                        )
+//                    }
+//                }
+//            }
+//
+//            Spacer(modifier = Modifier.height(12.dp))
 
             HorizontalDivider(color = colors.divider)
 

@@ -2,9 +2,10 @@ package com.example.projetairbnb.data.datastore
 
 
 
-import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 
 
 object UserPreferences {
-    val DARK_MODE= booleanPreferencesKey("dark_mode")
+    val UID= stringPreferencesKey("uid")
+    val NAME= stringPreferencesKey("name")
 }
