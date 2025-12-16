@@ -32,14 +32,12 @@ fun MyReservationsScreen(
     reservationViewModel: ReservationViewModel,
     apartmentViewModel: ApartmentViewModel,
     paddingValues: PaddingValues,
-    onBackClick: () -> Unit
     userId: String
 ) {
     val colors = AirbnbTheme.colors
     val reservations = reservationViewModel.reservations
     val isLoading by reservationViewModel.isLoading
     val apartments = apartmentViewModel.apartments
-    val isLoading by reservationViewModel.isLoading
     val error by reservationViewModel.error
     val isOffline by reservationViewModel.isOffline
 
@@ -317,43 +315,43 @@ private fun ReservationCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            HorizontalDivider(color = colors.divider)
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1)),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CreditCard,
-                        contentDescription = null,
-                        tint = Color(0xFFFF9800),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                        Text(
-                            text = "Payment pending",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color(0xFFE65100)
-                        )
-                        Text(
-                            text = "TODO: Integrate payment gateway here",
-                            fontSize = 11.sp,
-                            color = Color(0xFFFF9800)
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
+//            HorizontalDivider(color = colors.divider)
+//
+//            Spacer(modifier = Modifier.height(12.dp))
+//
+//            Card(
+//                modifier = Modifier.fillMaxWidth(),
+//                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1)),
+//                shape = RoundedCornerShape(8.dp)
+//            ) {
+//                Row(
+//                    modifier = Modifier.padding(12.dp),
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    Icon(
+//                        imageVector = Icons.Default.CreditCard,
+//                        contentDescription = null,
+//                        tint = Color(0xFFFF9800),
+//                        modifier = Modifier.size(20.dp)
+//                    )
+//                    Spacer(modifier = Modifier.width(8.dp))
+//                    Column {
+//                        Text(
+//                            text = "Payment pending",
+//                            fontSize = 14.sp,
+//                            fontWeight = FontWeight.Medium,
+//                            color = Color(0xFFE65100)
+//                        )
+//                        Text(
+//                            text = "TODO: Integrate payment gateway here",
+//                            fontSize = 11.sp,
+//                            color = Color(0xFFFF9800)
+//                        )
+//                    }
+//                }
+//            }
+//
+//            Spacer(modifier = Modifier.height(12.dp))
 
             HorizontalDivider(color = colors.divider)
 

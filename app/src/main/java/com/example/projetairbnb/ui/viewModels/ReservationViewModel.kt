@@ -209,6 +209,7 @@ class ReservationViewModel(
                     Log.d(TAG, "loadUserReservations: API success - ${response.data.size} reservations")
                     
                     _reservations.clear()
+
                     _reservations.addAll(response.data)
                     _isOffline.value = false
                     Log.d(TAG, "loadUserReservations: Reservations loaded from API")

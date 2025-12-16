@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.projetairbnb.R
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 
@@ -34,12 +35,11 @@ import com.example.projetairbnb.ui.theme.AirbnbTheme
 fun ApartmentCarousel(apartment: ApartmentEntity) {
     val context = LocalContext.current
     val colors = AirbnbTheme.colors
-
     // Get image resource IDs from apartment images list
     val imageResIds = remember(apartment.images) {
         apartment.images.mapNotNull { imageName ->
             val resId = context.resources.getIdentifier(
-                imageName,
+                imageName.split(".").firstOrNull() ?: imageName,
                 "drawable",
                 context.packageName
             )

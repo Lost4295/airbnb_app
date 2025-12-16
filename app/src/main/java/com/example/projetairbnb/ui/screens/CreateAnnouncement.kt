@@ -36,7 +36,8 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 @Composable
 fun CreateAnnouncement (
     viewModel: ApartmentViewModel,
-    navController: NavController
+    navController: NavController,
+    uid: String
 ) {
     val colors = AirbnbTheme.colors
     val context = LocalContext.current
@@ -178,7 +179,8 @@ fun CreateAnnouncement (
                         images = imagesList,
                         needsSync = true,
                         isDeleted = false,
-                        lastModified = now
+                        lastModified = now,
+                        host = uid
                     )
 
                     viewModel.addApartment(apartment)

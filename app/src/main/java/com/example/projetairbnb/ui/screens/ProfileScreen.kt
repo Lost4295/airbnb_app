@@ -202,7 +202,6 @@ fun ProfileScreen(
                     }
                 },
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
                     .height(48.dp)
                     .fillMaxWidth(0.6f),
                 shape = RoundedCornerShape(12.dp),

@@ -1,6 +1,5 @@
 package com.example.projetairbnb.repositories
 
-import android.net.http.NetworkException
 import android.util.Log
 import com.example.projetairbnb.MainActivity
 import com.example.projetairbnb.ui.components.ChatMessage
@@ -196,7 +195,7 @@ class FirebaseChatRepository : ChatInterface {
         val listener =
             db.collection("conversations")
                 .document(conversationId)
-                .collection("typing")
+                .collection("userIds")
                 .document(otherUserId)
                 .addSnapshotListener { snapshot, _ ->
                     trySend(snapshot?.getBoolean("isTyping") ?: false)

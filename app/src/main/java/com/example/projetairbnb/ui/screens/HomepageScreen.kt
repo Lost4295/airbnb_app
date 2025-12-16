@@ -1,7 +1,5 @@
 package com.example.projetairbnb.ui.screens
 
-import AppDatabase
-import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +10,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +38,10 @@ fun HomepageScreen(
     searchQuery: String
 ) {
     // Utiliser la fonction de filtrage du ViewModel
-    val filteredApartments = viewModel.filteredApartments(searchQuery)
+    var filteredApartments = viewModel.filteredApartments(searchQuery)
+    LaunchedEffect(Unit){
+        viewModel.loadApartments()
+    }
     
     // Observer les états du ViewModel
     val isLoading = viewModel.isLoading.value

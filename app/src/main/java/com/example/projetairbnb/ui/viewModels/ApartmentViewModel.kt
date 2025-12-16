@@ -206,6 +206,7 @@ class ApartmentViewModel(
 
             if (hasNetwork()) {
                 // Mode ONLINE : Ajouter via l'API
+                Log.d("AddApartment", "Mode ONLINE : ajout via l'API")
                 try {
                     val addedApartment = apiService.addApartment(apartment)
 
@@ -217,11 +218,14 @@ class ApartmentViewModel(
 
                 } catch (e: Exception) {
                     handleApiError(e)
+                    Log.e("AddApartment", error.value!!)
+                    Log.d("AddApartment", "Fallback : ajout local")
                     // Fallback : Sauvegarder localement
                     addApartmentLocally(apartment)
                 }
             } else {
                 // Mode OFFLINE : Sauvegarder localement
+                Log.d("AddApartment", "Mode OFFLINE : ajout local")
                 addApartmentLocally(apartment)
             }
 
