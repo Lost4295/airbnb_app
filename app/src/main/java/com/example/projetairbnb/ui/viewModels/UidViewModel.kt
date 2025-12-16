@@ -7,19 +7,19 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class SettingsViewModel(
+class UidViewModel(
     val dataStoreManager: DataStoreManager
 ) : ViewModel() {
 
-    val isDarkMode = dataStoreManager.darkModeFlow.stateIn(
+    val uid = dataStoreManager.uidFlow.stateIn(
         viewModelScope,
         SharingStarted.Lazily,
-        false
+        ""
     )
 
-    fun toogleDarkMode(isDarkMode: Boolean) {
+    fun modifyUid(uid: String) {
         viewModelScope.launch {
-            dataStoreManager.saveDarkMode(isDarkMode)
+            dataStoreManager.saveUid(uid)
         }
     }
 

@@ -1,7 +1,6 @@
 package com.example.projetairbnb
 
 import android.Manifest
-import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,7 +18,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.projetairbnb.notifications.NotificationHandler
 import com.example.projetairbnb.ui.components.bars.DynamicFooter
 import com.example.projetairbnb.ui.components.bars.DynamicTopBar
 import com.example.projetairbnb.ui.screens.ConversationScreen
@@ -40,7 +38,8 @@ import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
-import com.example.projetairbnb.viewmodels.PaymentViewModel
+import com.example.projetairbnb.ui.viewModels.PaymentViewModel
+import com.example.projetairbnb.ui.viewModels.UidViewModel
 import com.stripe.android.paymentsheet.PaymentSheet
 
 @OptIn(ExperimentalPermissionsApi::class)
@@ -50,11 +49,11 @@ fun NavGraph(
     chatViewModel: ChatViewModel,
     uid: String,
     myName: String,
-    applicationContext: Context,
     hasUnread: Boolean,
     reservationViewModel: ReservationViewModel,
     paymentViewModel: PaymentViewModel,
-    paymentSheet: PaymentSheet
+    paymentSheet: PaymentSheet,
+    uidViewModel: UidViewModel
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = { navController.navigate(Destinations.HOMEPAGE) }
@@ -108,7 +107,7 @@ fun NavGraph(
         ) {
             NavHost(
                 navController = navController,
-                startDestination = Destinations.HOMEPAGE
+                startDestination = Destinations.LOADING
             ) {
                 composable(Destinations.HOMEPAGE) {
                     HomepageScreen(
@@ -242,9 +241,13 @@ fun NavGraph(
                     ProfileScreen(
                         paddingValues = paddingValues,
                         navController = navController,
+                        uidViewModel = uidViewModel
                         )
 
 
+                }
+                composable(Destinations.LOADING) {
+                    navController.navigate(Destinations.HOMEPAGE)
                 }
             }
         }

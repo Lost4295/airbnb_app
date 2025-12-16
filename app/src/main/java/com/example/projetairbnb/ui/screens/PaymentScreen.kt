@@ -15,9 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.projetairbnb.repositories.FirebaseChatRepository
-import com.example.projetairbnb.viewmodels.PaymentState
-import com.example.projetairbnb.viewmodels.PaymentViewModel
+import com.example.projetairbnb.ui.viewModels.PaymentState
+import com.example.projetairbnb.ui.viewModels.PaymentViewModel
 import com.stripe.android.PaymentConfiguration
 import com.stripe.android.paymentsheet.PaymentSheet
 

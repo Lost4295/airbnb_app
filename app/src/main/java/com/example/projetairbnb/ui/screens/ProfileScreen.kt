@@ -24,7 +24,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,19 +46,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.projetairbnb.R
-import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
-import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
+import com.example.projetairbnb.ui.viewModels.UidViewModel
 import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
-import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.auth.auth
 
 @Composable
 fun ProfileScreen(
     paddingValues: PaddingValues,
     navController: NavController,
+    uidViewModel: UidViewModel
 ) {
 
     val colors = AirbnbTheme.colors
@@ -190,8 +189,9 @@ fun ProfileScreen(
             Button(
                 onClick = {
                     Firebase.auth.signOut()
-                    navController.navigate(Destinations.AUTH) {
-                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                    uidViewModel.modifyUid("")
+                    navController.navigate(Destinations.LOADING) {
+                        popUpTo(Destinations.LOADING)
                     }
                 },
                 modifier = Modifier

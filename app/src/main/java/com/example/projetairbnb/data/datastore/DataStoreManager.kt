@@ -12,13 +12,13 @@ private val Context.dataStore by preferencesDataStore(name = "user_prefs")
 class DataStoreManager(val context: Context) {
 
 
-    var darkModeFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
-        preferences[UserPreferences.DARK_MODE] ?: false
+    var uidFlow: Flow<String> = context.dataStore.data.map { preferences ->
+        preferences[UserPreferences.UID] ?: ""
     }
 
-    suspend fun saveDarkMode(newState: Boolean) {
+    suspend fun saveUid(newState: String) {
         context.dataStore.edit { preferences ->
-            preferences[UserPreferences.DARK_MODE] = newState
+            preferences[UserPreferences.UID] = newState
         }
     }
 }

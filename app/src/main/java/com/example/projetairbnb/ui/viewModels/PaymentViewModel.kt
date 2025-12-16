@@ -1,4 +1,4 @@
-package com.example.projetairbnb.viewmodels
+package com.example.projetairbnb.ui.viewModels
 
 import android.util.Log
 import androidx.lifecycle.ViewModel

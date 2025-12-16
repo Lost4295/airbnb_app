@@ -1,6 +1,6 @@
 package com.example.projetairbnb
 
-import com.example.projetairbnb.viewmodels.PaymentIntentResponse
+import com.example.projetairbnb.ui.viewModels.PaymentIntentResponse
 import retrofit2.http.Body
 import retrofit2.http.POST
 

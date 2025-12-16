@@ -23,6 +23,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.room.Room
+import com.example.projetairbnb.data.datastore.DataStoreManager
 import com.example.projetairbnb.repositories.FirebaseChatRepository
 import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
@@ -30,8 +31,9 @@ import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModelFactory
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
+import com.example.projetairbnb.ui.viewModels.UidViewModel
 import com.example.projetairbnb.utils.NetworkUtils
-import com.example.projetairbnb.viewmodels.PaymentViewModel
+import com.example.projetairbnb.ui.viewModels.PaymentViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseUser
@@ -52,6 +54,8 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
 
     private lateinit var chatViewModel: ChatViewModel
+
+    private lateinit var uidViewModel : UidViewModel
 
     companion object {
         var isVisible = false
@@ -93,6 +97,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
             apiService = RetrofitInstance.apartmentApi,
             context = this
         )
+        uidViewModel =UidViewModel(DataStoreManager(this))
         hasNetwork()
         NetworkUtils.observeNetworkChanges(
             context = this,
@@ -114,18 +119,19 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
         enableEdgeToEdge()
         setContent {
-            var uid by remember { mutableStateOf<String?>(null) }
             var connectedUser by remember { mutableStateOf<FirebaseUser?>(null) }
             ProjetAirBnbTheme {
                 Log.d("theme", "Dark mode is ${isSystemInDarkTheme()}")
-                if (uid == null) {
+                val uid = uidViewModel.uid.collectAsState().value
+
+                if (uid == "") {
                     LoginSignupScreen({ user ->
-                        uid = user.uid
+                        uidViewModel.modifyUid(user.uid)
                         connectedUser = user
                         FirebaseMessaging.getInstance().token.addOnCompleteListener {
                             val token = it.result
                             Firebase.firestore.collection("users")
-                                .document(uid!!)
+                                .document(user.uid)
                                 .update("fcmToken", token)
                             Log.d("FCM_TOKEN", "Token = ${it.result}")
 
@@ -138,7 +144,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                         ViewModelProvider(
                             this,
                             ChatViewModelFactory(
-                                uid!!, name,
+                                uid, name,
                                 FirebaseChatRepository()
                             )
                         )[ChatViewModel::class.java]
@@ -151,13 +157,13 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                     NavGraph(
                         viewModel = viewModel,
                         chatViewModel = chatViewModel,
-                        uid = uid!!,
-                        applicationContext = applicationContext,
+                        uid = uid,
                         reservationViewModel = reservationViewModel,
                         myName = name,
                         hasUnread = hasUnread,
                         paymentViewModel = paymentViewModel,
-                        paymentSheet = paymentSheet
+                        paymentSheet = paymentSheet,
+                        uidViewModel = uidViewModel
                     )
                 }
             }
