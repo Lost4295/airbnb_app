@@ -178,11 +178,13 @@ class ApartmentViewModel(
     private suspend fun loadFromLocal() {
         val localApartments = dao.getAll()
         _apartments.clear()
-        _apartments.addAll(localApartments)
 
         if (localApartments.isEmpty()) {
-            _error.value = "Aucune donnée disponible"
+            // Utiliser les données mock si aucune donnée locale n'est disponible
+            _apartments.addAll(mockApartments)
+            _error.value = "Mode démo - Données de démonstration affichées"
         } else {
+            _apartments.addAll(localApartments)
             _error.value = "Mode hors ligne - Données locales affichées"
         }
     }

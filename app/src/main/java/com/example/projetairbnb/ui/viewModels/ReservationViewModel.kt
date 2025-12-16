@@ -162,7 +162,7 @@ class ReservationViewModel(
 
     fun deleteReservation(reservation: LocationEntity) {
         Log.d(TAG, "deleteReservation: Deleting reservation id=${reservation.id}")
-        
+
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
@@ -172,15 +172,15 @@ class ReservationViewModel(
                 try {
                     apiService.deleteReservation(reservation.id)
                     Log.d(TAG, "deleteReservation: API delete success")
-                    
-                    dao.delete(reservation)
-                    _reservations.remove(reservation)
                     _error.value = "Reservation cancelled successfully"
-                    Log.d(TAG, "deleteReservation: Removed from local DB and list")
                 } catch (e: Exception) {
                     Log.e(TAG, "deleteReservation: API error - ${e.message}", e)
-                    handleApiError(e)
+                    _error.value = "Deleted locally (API unavailable)"
+                    _isOffline.value = true
                 }
+                dao.delete(reservation)
+                _reservations.remove(reservation)
+                Log.d(TAG, "deleteReservation: Removed from local DB and list")
             } else {
                 Log.d(TAG, "deleteReservation: No network - deleting locally only")
                 dao.delete(reservation)

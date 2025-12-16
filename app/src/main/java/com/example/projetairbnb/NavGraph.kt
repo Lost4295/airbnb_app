@@ -27,6 +27,7 @@ import com.example.projetairbnb.ui.screens.ConversationScreen
 import com.example.projetairbnb.ui.screens.CreateAnnouncement
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
+import com.example.projetairbnb.ui.screens.MyReservationsScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.ReservationScreen
 import com.example.projetairbnb.ui.screens.apartment.PropertyScreen
@@ -188,10 +189,15 @@ fun NavGraph(
                     ProfileScreen(
                         paddingValues = paddingValues,
                         navController = navController,
-
-                        )
-
-
+                    )
+                }
+                composable(Destinations.MY_RESERVATIONS) {
+                    MyReservationsScreen(
+                        reservationViewModel = reservationViewModel,
+                        apartmentViewModel = viewModel,
+                        paddingValues = paddingValues,
+                        onBackClick = onBack
+                    )
                 }
             }
         }
