@@ -3,13 +3,15 @@ package com.example.projetairbnb.ui.viewModels
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetairbnb.PaymentIntentRequest
-import com.example.projetairbnb.RetrofitInstance
+import com.example.projetairbnb.service.PaymentApi
+import com.example.projetairbnb.service.PaymentIntentRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-class PaymentViewModel : ViewModel() {
+class PaymentViewModel(
+    private val paymentService: PaymentApi
+) : ViewModel() {
     private val _paymentState = MutableStateFlow<PaymentState>(PaymentState.Ready)
     val paymentState: StateFlow<PaymentState> = _paymentState
     fun resetPayment() {
@@ -34,7 +36,7 @@ class PaymentViewModel : ViewModel() {
 
     private suspend fun createPaymentIntent(amount: Int): PaymentIntentResponse {
         val request = PaymentIntentRequest(amount = amount, currency = "eur")
-        return RetrofitInstance.api.createPaymentIntent(request)
+        return paymentService.createPaymentIntent(request)
     }
 
     fun onPaymentSuccess() {

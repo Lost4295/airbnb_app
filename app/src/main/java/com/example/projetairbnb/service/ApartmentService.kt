@@ -1,9 +1,12 @@
 package com.example.projetairbnb.service
 
-import androidx.room.TypeConverters
-import com.example.projetairbnb.bdd.Converters
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
-import retrofit2.http.*
+import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 
 data class ApartmentResponse(
     val data: List<ApartmentEntity>

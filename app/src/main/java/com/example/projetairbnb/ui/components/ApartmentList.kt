@@ -17,15 +17,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.elements.ApartmentBox
 import com.example.projetairbnb.ui.theme.AirbnbTheme
+import com.example.projetairbnb.ui.viewModels.ImageViewModel
 
 @Composable
 fun ApartmentList(
     title: String = "Explore",
     apartments: List<ApartmentEntity> = listOf(),
-    onCLick: (Int) -> Unit
+    onCLick: (Int) -> Unit,
+    imageViewModel: ImageViewModel
 ) {
     val colors = AirbnbTheme.colors
 
@@ -54,7 +57,8 @@ fun ApartmentList(
                     ) {
                         ApartmentBox(
                             apartment = apartment,
-                            onClick = { onCLick(apartment.id.toInt()) }
+                            onClick = { onCLick(apartment.id.toInt()) },
+                            imageService = imageViewModel
                         )
                     }
                 }
@@ -93,7 +97,7 @@ fun ApartmentList(
 @Preview
 @Composable
 fun ApartmentListEmptyPreview() {
-    ApartmentList(title = "No results", onCLick = { })
+    ApartmentList(title = "No results", onCLick = { },imageViewModel = viewModel())
 }
 
 @Preview
@@ -127,6 +131,7 @@ fun ApartmentListPreview() {
                 createdAt = 456236,
                 host = "qwerty"
             )
-        )
+        ),
+        imageViewModel = viewModel()
     )
 }

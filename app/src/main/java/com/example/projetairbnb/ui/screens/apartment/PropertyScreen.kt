@@ -22,11 +22,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,16 +34,17 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.bars.ApartmentBottomBar
-import com.example.projetairbnb.ui.components.bars.topbars.ApartmentTopBar
 import com.example.projetairbnb.ui.components.elements.ApartmentCarousel
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.ImageViewModel
 
 @SuppressLint("DefaultLocale")
 @Composable
 fun PropertyScreen(
     id: Int = 0,
     viewModel: ApartmentViewModel,
+    imageViewModel: ImageViewModel,
     onBookClick: () -> Unit = {},
     paddingValues: PaddingValues
 ) {
@@ -61,7 +58,7 @@ fun PropertyScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                ApartmentCarousel(apartment = apartment)
+                ApartmentCarousel(apartment = apartment,imageViewModel)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -265,6 +262,7 @@ fun PropertyScreenPreview() {
     PropertyScreen(
         id = 1,
         viewModel = mockViewModel,
-        paddingValues = PaddingValues(0.dp)
+        paddingValues = PaddingValues(0.dp),
+        imageViewModel = viewModel()
     )
 }
