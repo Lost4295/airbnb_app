@@ -1,6 +1,5 @@
 package com.example.projetairbnb.ui.screens
 
-import android.R.attr.fontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 
@@ -39,12 +38,10 @@ fun CreateAnnouncement (
     navController: NavController
 ) {
     val colors = AirbnbTheme.colors
-    val context = LocalContext.current
 
     var title by rememberSaveable { mutableStateOf("") }
     var rating by rememberSaveable { mutableFloatStateOf(0f) }
     var description by rememberSaveable { mutableStateOf("") }
-    //val createdAt by remember { System.currentTimeMillis() }
     var address by rememberSaveable { mutableStateOf("") }
     var city by rememberSaveable { mutableStateOf("") }
     var price by rememberSaveable { mutableStateOf("") }
@@ -86,7 +83,9 @@ fun CreateAnnouncement (
                 label = { Text("Description")},
                 singleLine = false,
                 maxLines = 8,
-                modifier = Modifier.fillMaxWidth().height(200.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -114,9 +113,9 @@ fun CreateAnnouncement (
             OutlinedTextField(
                 value = price,
                 onValueChange = { newValue: String ->
-                    val filteredValue = newValue.filter { it.isDigit() || it == ',' }
+                    val filteredValue = newValue.filter { it.isDigit() || it == ',' || it == '.' }
 
-                    if (filteredValue.count { it == ',' } <= 1) {
+                    if (filteredValue.count { it == ',' } <= 1 && filteredValue.count { it == '.' } <= 1) {
                         price = filteredValue
                     }
                 },
@@ -132,7 +131,35 @@ fun CreateAnnouncement (
 
             Button(
                 onClick = {
-                    handleSubmit()
+                    if (title.isBlank()) {
+                        return@Button
+                    }
+
+                    val priceNormalized = price.replace(',', '.')
+                    val priceFloat = priceNormalized.toFloatOrNull() ?: 0f
+                    val imagesList = images
+                        .split(",")
+                        .map { it.trim() }
+                        .filter { it.isNotEmpty() }
+                    val now = System.currentTimeMillis()
+
+                    val apartment = ApartmentEntity(
+                        id = 0,
+                        title = title,
+                        rating = rating,
+                        description = description,
+                        createdAt = now,
+                        address = address,
+                        city = city,
+                        price = priceFloat,
+                        images = imagesList,
+                        needsSync = true,
+                        isDeleted = false,
+                        lastModified = now
+                    )
+
+                    viewModel.addApartment(apartment)
+                    navController.popBackStack()
                 },
                 modifier = Modifier
                     .fillMaxWidth(fraction = 0.7f)
@@ -149,5 +176,3 @@ fun CreateAnnouncement (
         }
     }
 }
-
-private fun handleSubmit() {}
