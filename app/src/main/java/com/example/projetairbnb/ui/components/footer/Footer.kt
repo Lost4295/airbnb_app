@@ -19,6 +19,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.projetairbnb.R
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 
 @Composable
 fun Footer(
@@ -29,6 +31,8 @@ fun Footer(
     hasUnreadMessages: Boolean = false
 ) {
     val selectedButton = remember { mutableIntStateOf(0) }
+    val displayName = Firebase.auth.currentUser?.displayName
+    val firstName = displayName?.split(" ")?.firstOrNull()
 
     NavigationBar {
         // Search Button
@@ -105,7 +109,7 @@ fun Footer(
                     contentDescription = "Profile"
                 )
             },
-            label = { Text("Profile") }
+            label = { Text(firstName ?: "Profile") }
         )
     }
 }
