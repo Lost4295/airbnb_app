@@ -24,16 +24,13 @@ import com.example.projetairbnb.notifications.NotificationHandler
 import com.example.projetairbnb.ui.components.bars.DynamicFooter
 import com.example.projetairbnb.ui.components.bars.DynamicTopBar
 import com.example.projetairbnb.ui.screens.ConversationScreen
+import com.example.projetairbnb.ui.screens.CreateAnnouncement
 import com.example.projetairbnb.ui.screens.HomepageScreen
 import com.example.projetairbnb.ui.screens.MessagerieScreen
 import com.example.projetairbnb.ui.screens.MyReservationsScreen
 import com.example.projetairbnb.ui.screens.ProfileScreen
 import com.example.projetairbnb.ui.screens.ReservationScreen
 import com.example.projetairbnb.ui.screens.apartment.PropertyScreen
-import com.example.projetairbnb.ui.screens.Rent1Screen
-import com.example.projetairbnb.ui.screens.Rent2Screen
-import com.example.projetairbnb.ui.screens.Rent3Screen
-import com.example.projetairbnb.ui.screens.authentication.LoginSignupScreen
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
@@ -58,7 +55,7 @@ fun NavGraph(
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = { navController.navigate(Destinations.HOMEPAGE) }
-    val onRent: () -> Unit = { navController.navigate(Destinations.RENT_1) }
+    val onRent: () -> Unit = { navController.navigate(Destinations.CREATE_ANNOUNCEMENT) }
     val onMessagerie: () -> Unit = { navController.navigate(Destinations.MESSAGERIE) }
     val onProfile: () -> Unit = { navController.navigate(Destinations.PROFILE) }
     val onBack: () -> Unit = { navController.popBackStack() }
@@ -157,28 +154,13 @@ fun NavGraph(
                         )
                     }
                 }
-                composable(Destinations.RENT_1) {
+                composable(Destinations.CREATE_ANNOUNCEMENT) {
 
-                    Rent1Screen(
+                    CreateAnnouncement(
                         viewModel,
-                        paddingValues = paddingValues
+                        navController = navController
                     )
 
-                }
-                composable(Destinations.RENT_2) {
-                    Rent2Screen(
-                        viewModel,
-                        paddingValues = paddingValues
-
-                    )
-
-                }
-                composable(Destinations.RENT_3) {
-                    Rent3Screen(
-                        viewModel,
-                        paddingValues = paddingValues
-
-                    )
                 }
                 composable(Destinations.MESSAGERIE) {
                     MessagerieScreen(

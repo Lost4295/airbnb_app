@@ -47,16 +47,8 @@ fun DynamicTopBar(navController: NavController,
                 title = "Messages", onBackClick = onBackClick,
                 showBackButton = true,
             )
-            curDest == Destinations.RENT_1 -> BaseTopBar(
-                title = "Create Listing - Step 1", onBackClick = onBackClick,
-                showBackButton = true,
-            )
-            curDest == Destinations.RENT_2 -> BaseTopBar(
-                title = "Create Listing - Step 2", onBackClick = onBackClick,
-                showBackButton = true,
-            )
-            curDest == Destinations.RENT_3 -> BaseTopBar(
-                title = "Create Listing - Step 3", onBackClick = onBackClick,
+            curDest == Destinations.CREATE_ANNOUNCEMENT -> BaseTopBar(
+                title = "Create Announcement", onBackClick = onBackClick,
                 showBackButton = true,
             )
             curDest.startsWith(Destinations.CONVERSATION) -> BaseTopBar("Conversation",true, onBackClick = {

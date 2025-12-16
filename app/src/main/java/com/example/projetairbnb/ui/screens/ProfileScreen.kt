@@ -202,8 +202,9 @@ fun ProfileScreen(
                     }
                 },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
+                    .align(Alignment.BottomCenter)
+                    .height(48.dp)
+                    .fillMaxWidth(0.6f),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
             ) {
