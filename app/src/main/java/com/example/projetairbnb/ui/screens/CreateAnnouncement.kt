@@ -154,7 +154,7 @@ fun CreateAnnouncement (
                     }
 
                     val priceNormalized = price.replace(',', '.')
-                    val priceFloat = priceNormalized.toFloatOrNull() ?: 0f
+                    val priceFloat = priceNormalized.toFloatOrNull()
                     if (priceFloat == null || priceFloat <= 0f) {
                         Toast.makeText(context, "Le prix doit être un nombre supérieur à 0.", Toast.LENGTH_LONG).show()
                         return@Button
