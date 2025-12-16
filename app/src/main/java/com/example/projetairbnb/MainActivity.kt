@@ -43,6 +43,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.stripe.android.paymentsheet.PaymentSheet
 import com.stripe.android.paymentsheet.PaymentSheet.Builder
 import com.stripe.android.paymentsheet.PaymentSheetResult
+import kotlinx.coroutines.runBlocking
 
 
 open class MainActivity : ComponentActivity(), LifecycleObserver {
@@ -153,10 +154,21 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
                     })
                 } else {
-                    uidViewModel.modifyName(
-                        Firebase.auth.currentUser?.displayName ?: connectedUser?.email.toString()
-                            .substringBefore('@')
-                    )
+                    runBlocking {
+                        uidViewModel.modifyName(
+                            Firebase.auth.currentUser?.displayName
+                                ?: connectedUser?.email.toString()
+                                    .substringBefore('@')
+                        )
+                    }
+                    FirebaseMessaging.getInstance().token.addOnCompleteListener {
+                        val token = it.result
+                        Firebase.firestore.collection("users")
+                            .document(Firebase.auth.currentUser?.uid ?: connectedUser!!.uid)
+                            .update("fcmToken", token)
+                        Log.d("FCM_TOKEN", "Token = ${it.result}")
+
+                    }
                     val name = uidViewModel.name.collectAsState().value
 
                     chatViewModel =

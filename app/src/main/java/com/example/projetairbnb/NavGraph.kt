@@ -199,7 +199,8 @@ fun NavGraph(
                     CreateAnnouncement(
                         viewModel,
                         navController = navController,
-                        uid = uid
+                        uid = uid,
+                        imageViewModel = imageViewModel
                     )
 
                 }
