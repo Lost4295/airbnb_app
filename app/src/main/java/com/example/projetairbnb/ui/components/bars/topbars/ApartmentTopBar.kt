@@ -46,7 +46,6 @@ fun ApartmentTopBar(
         CircleIconButton(
             onClick = onBackClick,
             backgroundColor = colors.card,
-            iconColor = colors.iconDefault
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -64,7 +63,6 @@ fun ApartmentTopBar(
             CircleIconButton(
                 onClick = onShareClick,
                 backgroundColor = colors.card,
-                iconColor = colors.iconDefault
             ) {
                 Icon(
                     imageVector = Icons.Default.Share,
