@@ -16,11 +16,18 @@ interface LocationDao {
     @Query("SELECT * FROM locations WHERE id = :id")
     suspend fun getById(id: Int): LocationEntity?
 
+    @Query("SELECT * FROM locations WHERE appartement_id = :apartmentId")
+    suspend fun getByApartmentId(apartmentId: Long): List<LocationEntity>
+
+    @Query("SELECT * FROM locations WHERE user_id = :userId")
+    suspend fun getByUserId(userId: String): List<LocationEntity>
+
     @Insert
-    suspend fun insert(vararg apartments: LocationEntity)
-    
+    suspend fun insert(vararg reservations: LocationEntity)
+
     @Update
-    suspend fun update(apartment: LocationEntity)
+    suspend fun update(reservation: LocationEntity)
+
     @Delete
-    suspend fun delete(apartment: LocationEntity)
+    suspend fun delete(reservation: LocationEntity)
 }

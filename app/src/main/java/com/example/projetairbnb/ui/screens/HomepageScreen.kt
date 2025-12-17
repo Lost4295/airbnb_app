@@ -1,19 +1,28 @@
 package com.example.projetairbnb.ui.screens
 
-import AppDatabase
-import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.ApartmentList
 import com.example.projetairbnb.ui.components.bars.topbars.FilterBar
@@ -21,20 +30,55 @@ import com.example.projetairbnb.ui.components.bars.topbars.SearchBar
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.ImageViewModel
 
 
 @Composable
 fun HomepageScreen(
     viewModel: ApartmentViewModel,
-    db: AppDatabase, onClick: (Int) -> Unit,
-    searchQuery: String
+    onClick: (Int) -> Unit,
+    searchQuery: String,
+    imageViewModel: ImageViewModel
 ) {
+    // Utiliser la fonction de filtrage du ViewModel
     val filteredApartments = viewModel.filteredApartments(searchQuery)
-    ApartmentList(
-        title = if (searchQuery.isEmpty()) "Explore" else "Results for \"$searchQuery\"",
-        apartments = filteredApartments,
-        onCLick = onClick
-    )
+    LaunchedEffect(Unit){
+        viewModel.loadApartments()
+    }
+    
+    // Observer les états du ViewModel
+    val isLoading = viewModel.isLoading.value
+    val error = viewModel.error.value
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isLoading) {
+            // Afficher un indicateur de chargement centré
+            CircularProgressIndicator(
+                modifier = Modifier.align(Alignment.Center)
+            )
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Afficher le message d'erreur si présent
+                error?.let { errorMessage ->
+                    Text(
+                        text = errorMessage,
+                        color = if (errorMessage.contains("succès")) Color.Green else Color.Red,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        textAlign = TextAlign.Center
+                    )
+                }
+                
+                ApartmentList(
+                    title = if (searchQuery.isEmpty()) "Explore" else "Results for \"$searchQuery\"",
+                    apartments = filteredApartments,
+                    onCLick = onClick,
+                    imageViewModel = imageViewModel
+                )
+            }
+        }
+    }
 }
 
 @Preview
@@ -53,7 +97,8 @@ fun HomeScreenPreview() {
             images = listOf(),
             address = "123 Rue de Rivoli",
             city = "Paris",
-            createdAt = 56265986259
+            createdAt = 56265986259,
+            host="host123"
         ),
         ApartmentEntity(
             id = 2,
@@ -64,7 +109,8 @@ fun HomeScreenPreview() {
             images = listOf(),
             address = "456 Broadway",
             city = "New York",
-            createdAt = 87562598623
+            createdAt = 87562598623,
+            host="host123"
         )
     )
 
@@ -99,7 +145,8 @@ fun HomeScreenPreview() {
             ApartmentList(
                 title = "Explore",
                 apartments = previewApartments,
-                onCLick = { }
+                onCLick = { },
+                imageViewModel = viewModel()
             )
         }
     }

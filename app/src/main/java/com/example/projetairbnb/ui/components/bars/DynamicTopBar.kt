@@ -2,12 +2,12 @@ package com.example.projetairbnb.ui.components.bars
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.projetairbnb.ui.components.bars.topbars.ApartmentTopBar
 import com.example.projetairbnb.ui.components.bars.topbars.BaseTopBar
 import com.example.projetairbnb.ui.components.bars.topbars.HomeTopBar
+import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
 
 @Composable
@@ -19,7 +19,8 @@ fun DynamicTopBar(navController: NavController,
                   onShareClick: () -> Unit,
                   onSettingClick:()->Unit,
                   searchQuery:String,
-                    onQueryChange: (elem:String) ->Unit
+                  onQueryChange: (elem:String) ->Unit,
+                  viewModel: ChatViewModel,
                   ) {
     val entry by navController.currentBackStackEntryAsState()
     val curDest = entry?.destination?.route
@@ -46,18 +47,15 @@ fun DynamicTopBar(navController: NavController,
                 title = "Messages", onBackClick = onBackClick,
                 showBackButton = true,
             )
-            curDest == Destinations.RENT_1 -> BaseTopBar(
-                title = "Create Listing - Step 1", onBackClick = onBackClick,
+            curDest == Destinations.CREATE_ANNOUNCEMENT -> BaseTopBar(
+                title = "Create Announcement", onBackClick = onBackClick,
                 showBackButton = true,
             )
-            curDest == Destinations.RENT_2 -> BaseTopBar(
-                title = "Create Listing - Step 2", onBackClick = onBackClick,
-                showBackButton = true,
-            )
-            curDest == Destinations.RENT_3 -> BaseTopBar(
-                title = "Create Listing - Step 3", onBackClick = onBackClick,
-                showBackButton = true,
-            )
+            curDest.startsWith(Destinations.CONVERSATION) -> BaseTopBar("Conversation",true, onBackClick = {
+                val otherUserId = entry?.arguments?.getString("userId") ?: return@BaseTopBar
+                viewModel.markMessagesAsRead(otherUserId)
+                onBackClick()
+            })
             else -> {}
         }
     }

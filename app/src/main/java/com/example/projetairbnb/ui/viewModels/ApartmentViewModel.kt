@@ -2,19 +2,16 @@ package com.example.projetairbnb.ui.viewModels
 
 import android.content.Context
 import android.util.Log
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetairbnb.R
 import com.example.projetairbnb.bdd.dao.ApartmentDao
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.service.ApartmentService
-import com.example.projetairbnb.utils.NetworkUtils
-import com.google.gson.Gson
-import kotlinx.coroutines.Dispatchers
+import com.example.projetairbnb.bdd.NetworkUtils
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -27,7 +24,9 @@ class ApartmentViewModel(
 ) : ViewModel() {
 
     private val _apartments = mutableStateListOf<ApartmentEntity>()
-    val apartments = _apartments
+    var apartments = _apartments
+    val user1Id = "GBtEwaoczEYpkI879eCH4FfWHwg2"
+    val user2Id = "KZvpEdIYIARnHieX0trirjNCmLi2"
 
     // Hardcoded mock data for testing until database is ready
     private val mockApartments = listOf(
@@ -40,7 +39,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "123 Rue de Rivoli",
             city = "Paris",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user1Id
         ),
         ApartmentEntity(
             2,
@@ -51,7 +51,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "456 Broadway",
             city = "New York",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user1Id
 
         ),
         ApartmentEntity(
@@ -63,7 +64,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "789 Ocean Drive",
             city = "Miami",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user1Id
 
         ),
         ApartmentEntity(
@@ -75,7 +77,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "321 Mountain Road",
             city = "Denver",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user2Id
 
         ),
         ApartmentEntity(
@@ -87,7 +90,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "555 Sunset Blvd",
             city = "Los Angeles",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user2Id
 
         ),
         ApartmentEntity(
@@ -99,7 +103,8 @@ class ApartmentViewModel(
             images = listOf("terasseappartparis"),
             address = "10 Avenue de la Bourdonnais",
             city = "Paris",
-            createdAt = System.currentTimeMillis()
+            createdAt = System.currentTimeMillis(),
+            host = user2Id
 
         )
     )
@@ -114,11 +119,9 @@ class ApartmentViewModel(
 
     // État du réseau
     private val _isOffline = mutableStateOf(false)
-    val isOffline = _isOffline
 
     // Nombre de modifications en attente de synchronisation
-    private val _pendingSyncCount = mutableStateOf(0)
-    val pendingSyncCount = _pendingSyncCount
+    private val _pendingSyncCount = mutableIntStateOf(0)
 
     init {
         loadApartments()
@@ -166,7 +169,7 @@ class ApartmentViewModel(
             _isOffline.value = false
 
         } catch (e: Exception) {
-            Log.d("LoadApartmentsGet", e.toString())
+            Log.e("LoadApartmentsGet", e.toString())
             handleApiError(e)
             // Fallback sur les données locales
             loadFromLocal()
@@ -176,11 +179,13 @@ class ApartmentViewModel(
     private suspend fun loadFromLocal() {
         val localApartments = dao.getAll()
         _apartments.clear()
-        _apartments.addAll(localApartments)
 
         if (localApartments.isEmpty()) {
-            _error.value = "Aucune donnée disponible hors ligne"
+            // Utiliser les données mock si aucune donnée locale n'est disponible
+            _apartments.addAll(mockApartments)
+            _error.value = "Mode démo - Données de démonstration affichées"
         } else {
+            _apartments.addAll(localApartments)
             _error.value = "Mode hors ligne - Données locales affichées"
         }
     }
@@ -194,6 +199,7 @@ class ApartmentViewModel(
 
             if (hasNetwork()) {
                 // Mode ONLINE : Ajouter via l'API
+                Log.d("AddApartment", "Mode ONLINE : ajout via l'API")
                 try {
                     val addedApartment = apiService.addApartment(apartment)
 
@@ -205,11 +211,14 @@ class ApartmentViewModel(
 
                 } catch (e: Exception) {
                     handleApiError(e)
+                    Log.e("AddApartment", error.value!!)
+                    Log.d("AddApartment", "Fallback : ajout local")
                     // Fallback : Sauvegarder localement
                     addApartmentLocally(apartment)
                 }
             } else {
                 // Mode OFFLINE : Sauvegarder localement
+                Log.d("AddApartment", "Mode OFFLINE : ajout local")
                 addApartmentLocally(apartment)
             }
 
@@ -229,6 +238,7 @@ class ApartmentViewModel(
 
     // ========== METTRE À JOUR UN APPARTEMENT ==========
 
+    /*
     fun updateApartment(apartment: ApartmentEntity) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -264,7 +274,8 @@ class ApartmentViewModel(
             updatePendingSyncCount()
         }
     }
-
+    */
+    /*
     private suspend fun updateApartmentLocally(apartment: ApartmentEntity) {
         val localApartment = apartment.copy(needsSync = true)
         dao.update(localApartment)
@@ -277,9 +288,11 @@ class ApartmentViewModel(
         _error.value = "Modifié localement - Synchronisation en attente"
         _isOffline.value = true
     }
+    */
 
     // ========== SUPPRIMER UN APPARTEMENT ==========
 
+    /*
     fun deleteApartment(apartment: ApartmentEntity) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -310,7 +323,8 @@ class ApartmentViewModel(
             updatePendingSyncCount()
         }
     }
-
+    */
+    /*
     private suspend fun deleteApartmentLocally(apartment: ApartmentEntity) {
         if (apartment.needsSync && apartment.id.toInt() == 0) {
             // Si l'appartement n'a jamais été synchronisé, on peut le supprimer
@@ -329,9 +343,9 @@ class ApartmentViewModel(
         _error.value = "Supprimé localement - Synchronisation en attente"
         _isOffline.value = true
     }
-
+    */
     // ========== SYNCHRONISATION ==========
-
+    /*
     fun syncPendingChanges() {
         viewModelScope.launch {
             if (!hasNetwork()) {
@@ -371,6 +385,7 @@ class ApartmentViewModel(
                             }
                         }
                     } catch (e: Exception) {
+                        Log.e("error",e.toString())
                         syncFailed++
                         // Continuer avec les autres éléments
                     }
@@ -393,12 +408,7 @@ class ApartmentViewModel(
             updatePendingSyncCount()
         }
     }
-
-    // ========== RAFRAÎCHIR ==========
-
-    fun refresh() {
-        loadApartments()
-    }
+    */
 
     // ========== GESTION DES ERREURS API ==========
 
@@ -408,13 +418,16 @@ class ApartmentViewModel(
                 _isOffline.value = true
                 "Pas de connexion Internet"
             }
+
             is SocketTimeoutException -> {
                 "Délai d'attente dépassé - Serveur trop lent"
             }
+
             is IOException -> {
                 _isOffline.value = true
                 "Erreur de connexion : ${exception.message}"
             }
+
             is HttpException -> {
                 when (exception.code()) {
                     400 -> "Requête invalide (400)"
@@ -427,6 +440,7 @@ class ApartmentViewModel(
                     else -> "Erreur HTTP ${exception.code()}"
                 }
             }
+
             else -> {
                 "Erreur inattendue : ${exception.message}"
             }
@@ -442,9 +456,10 @@ class ApartmentViewModel(
     private fun updatePendingSyncCount() {
         viewModelScope.launch {
             val count = dao.getPendingSync().size
-            _pendingSyncCount.value = count
+            _pendingSyncCount.intValue = count
         }
     }
+
     fun filteredApartments(query: String): List<ApartmentEntity> {
         return if (query.isEmpty()) apartments
         else apartments.filter {
@@ -452,9 +467,5 @@ class ApartmentViewModel(
                     it.description.contains(query, ignoreCase = true) ||
                     it.city.contains(query, ignoreCase = true)
         }
-    }
-
-    fun clearError() {
-        _error.value = null
     }
 }

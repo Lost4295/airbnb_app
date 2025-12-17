@@ -1,8 +1,9 @@
 package com.example.projetairbnb.ui.components.elements
 
+import com.example.projetairbnb.service.RetrofitInstance
 import android.annotation.SuppressLint
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,16 +27,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.theme.AirbnbTheme
+import com.example.projetairbnb.ui.viewModels.ImageViewModel
 
 @SuppressLint("DefaultLocale")
 @Composable
@@ -49,24 +52,25 @@ fun ApartmentBox(
         city = "Paris",
         address = "Address",
         images = emptyList(),
-        createdAt = 98564124654
+        createdAt = 98564124654,
+        host = "jk"
     ),
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+            imageService: ImageViewModel
 ) {
-    val context = LocalContext.current
     val colors = AirbnbTheme.colors
 
     Card(
         modifier = Modifier
             .width(280.dp)
-            .padding(8.dp),
+            .padding(8.dp)
+            .clickable(onClick = onClick), // FIX : clickable ici
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = colors.card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        onClick = onClick
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column {
-            // Image container
+            // IMAGE
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -74,38 +78,32 @@ fun ApartmentBox(
                     .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
                     .background(colors.divider)
             ) {
-                if (apartment.images.isNotEmpty()) {
-                    val imageName = apartment.images.first()
-                    val resId = remember(imageName) {
-                        context.resources.getIdentifier(
-                            imageName,
-                            "drawable",
-                            context.packageName
-                        )
-                    }
 
-                    if (resId != 0) {
-                        Image(
-                            painter = painterResource(id = resId),
-                            contentDescription = apartment.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        PlaceholderImage(colors.divider)
+                val imageRes = remember(apartment.images) {
+                    apartment.images.firstOrNull()?.let { imageName ->
+                        val resId = imageService.ifImageExists(imageName)
+                        if (resId) true else null
                     }
+                }
+
+                if (imageRes == true) {
+                    AsyncImage(
+                        model = "${RetrofitInstance.BASE_URL}images/${apartment.images.first()}",
+                        contentDescription = apartment.title,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
                 } else {
                     PlaceholderImage(colors.divider)
                 }
             }
 
-            // Content
+            // CONTENT
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(12.dp)
             ) {
-                // Title and Rating row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -118,6 +116,7 @@ fun ApartmentBox(
                         color = colors.textPrimary,
                         modifier = Modifier.weight(1f)
                     )
+
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Star,
@@ -125,9 +124,11 @@ fun ApartmentBox(
                             modifier = Modifier.size(14.dp),
                             tint = colors.gold
                         )
+
                         Spacer(modifier = Modifier.width(4.dp))
+
                         Text(
-                            text = String.format("%.2f", apartment.rating),
+                            text = "%.2f".format(apartment.rating),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                             color = colors.textPrimary
@@ -137,7 +138,6 @@ fun ApartmentBox(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Apartment title
                 Text(
                     text = apartment.title,
                     fontSize = 14.sp,
@@ -149,7 +149,6 @@ fun ApartmentBox(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Price
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         text = "${apartment.price.toInt()}€",
@@ -170,7 +169,7 @@ fun ApartmentBox(
 }
 
 @Composable
-private fun PlaceholderImage(backgroundColor: androidx.compose.ui.graphics.Color) {
+private fun PlaceholderImage(backgroundColor: Color) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -187,5 +186,5 @@ private fun PlaceholderImage(backgroundColor: androidx.compose.ui.graphics.Color
 @Preview
 @Composable
 fun ApartmentBoxPreview() {
-    ApartmentBox()
+    ApartmentBox(imageService = viewModel() )
 }

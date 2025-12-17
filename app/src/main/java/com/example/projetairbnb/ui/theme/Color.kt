@@ -1,6 +1,6 @@
 package com.example.projetairbnb.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -46,7 +46,9 @@ data class AirbnbColors(
     val textPrimary: Color,
     val textSecondary: Color,
     val divider: Color,
-    val iconDefault: Color
+    val iconDefault: Color,
+    val success: Color,
+    val error: Color
 )
 
 // Light theme colors
@@ -61,7 +63,9 @@ val LightAirbnbColors = AirbnbColors(
     textPrimary = AirbnbDarkGray,
     textSecondary = AirbnbMediumGray,
     divider = AirbnbLightGray,
-    iconDefault = AirbnbDarkGray
+    iconDefault = AirbnbDarkGray,
+    success = AirbnbGreen,
+    error = AirbnbRed
 )
 
 // Dark theme colors
@@ -76,7 +80,9 @@ val DarkAirbnbColors = AirbnbColors(
     textPrimary = AirbnbDarkTextPrimary,
     textSecondary = AirbnbDarkTextSecondary,
     divider = AirbnbDarkDivider,
-    iconDefault = AirbnbDarkTextPrimary
+    iconDefault = AirbnbDarkTextPrimary,
+    success = AirbnbGreen,
+    error = AirbnbRed
 )
 
 // CompositionLocal for accessing Airbnb colors throughout the app
