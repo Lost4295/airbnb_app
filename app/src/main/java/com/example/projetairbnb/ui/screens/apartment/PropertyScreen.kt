@@ -54,7 +54,7 @@ fun PropertyScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(0.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             Box(modifier = Modifier.padding(horizontal = 16.dp)) {
