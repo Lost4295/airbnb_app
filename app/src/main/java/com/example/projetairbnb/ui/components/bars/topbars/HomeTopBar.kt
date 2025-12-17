@@ -17,6 +17,6 @@ fun HomeTopBar(searchQuery:String, onQueryChange: (elem:String) ->Unit) {
             query = searchQuery,
             onQueryChange = onQueryChange
         )
-        FilterBar()
+        //FilterBar()
     }
 }

@@ -117,18 +117,6 @@ fun ProfileScreen(
                         contentDescription = "Logo",
                         modifier = Modifier.size(100.dp)
                     )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Button(
-                        onClick = { /* edit photo*/ },
-                        modifier = Modifier
-                            .size(width = 120.dp, height = 40.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
-                    ) {
-                        Text(text = "Edit photo", fontSize = 14.sp)
-                    }
                 }
             }
 
