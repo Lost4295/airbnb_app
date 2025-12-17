@@ -1,4 +1,6 @@
+import com.example.projetairbnb.service.PaymentApi
 import com.example.projetairbnb.service.ApartmentService
+import com.example.projetairbnb.service.ImageApi
 import com.example.projetairbnb.service.NotificationApi
 import com.example.projetairbnb.service.ReservationService
 import okhttp3.OkHttpClient
@@ -8,7 +10,7 @@ import java.util.concurrent.TimeUnit
 
 
 object RetrofitInstance {
-    private const val BASE_URL = "https://winning-sheep-only.ngrok-free.app/"
+    const val BASE_URL = "https://winning-sheep-only.ngrok-free.app/"
 
     private val retrofit by lazy {
         Retrofit.Builder()
@@ -33,6 +35,10 @@ object RetrofitInstance {
             .build()
     }
 
+    val paymentApi: PaymentApi by lazy {
+        retrofit.create(PaymentApi::class.java)
+    }
+
     val apartmentApi: ApartmentService by lazy {
         retrofit.create(ApartmentService::class.java)
     }
@@ -40,6 +46,9 @@ object RetrofitInstance {
         retrofit.create(NotificationApi::class.java)
     }
 
+    val imageApi: ImageApi by lazy {
+        retrofit.create(ImageApi::class.java)
+    }
     val reservationApi: ReservationService by lazy {
         retrofit.create(ReservationService::class.java)
     }

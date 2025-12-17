@@ -10,7 +10,6 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,6 +29,7 @@ import com.example.projetairbnb.ui.theme.ProjetAirBnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModel
 import com.example.projetairbnb.ui.viewModels.ChatViewModelFactory
+import com.example.projetairbnb.ui.viewModels.ImageViewModel
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.UidViewModel
 import com.example.projetairbnb.utils.NetworkUtils
@@ -43,20 +43,22 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.stripe.android.paymentsheet.PaymentSheet
 import com.stripe.android.paymentsheet.PaymentSheet.Builder
 import com.stripe.android.paymentsheet.PaymentSheetResult
+import kotlinx.coroutines.runBlocking
 
 
 open class MainActivity : ComponentActivity(), LifecycleObserver {
     private lateinit var viewModel: ApartmentViewModel
     private lateinit var reservationViewModel: ReservationViewModel
+    private lateinit var imageViewModel: ImageViewModel
     private lateinit var db: AppDatabase
 
     private lateinit var paymentSheet: PaymentSheet
-    private val paymentViewModel: PaymentViewModel by viewModels()
+    private lateinit var paymentViewModel: PaymentViewModel
 
 
     private lateinit var chatViewModel: ChatViewModel
 
-    private lateinit var uidViewModel : UidViewModel
+    private lateinit var uidViewModel: UidViewModel
 
     companion object {
         var isVisible = false
@@ -93,12 +95,20 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
             .fallbackToDestructiveMigration(true)
             .build()
 
+        paymentViewModel = PaymentViewModel(
+            paymentService = RetrofitInstance.paymentApi
+        )
+
+
         viewModel = ApartmentViewModel(
             dao = db.apartmentDao(),
             apiService = RetrofitInstance.apartmentApi,
             context = this
         )
-        uidViewModel =UidViewModel(DataStoreManager(this))
+        imageViewModel = ImageViewModel(
+            imageApi = RetrofitInstance.imageApi,
+        )
+        uidViewModel = UidViewModel(DataStoreManager(this))
         hasNetwork()
         NetworkUtils.observeNetworkChanges(
             context = this,
@@ -128,7 +138,10 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                 if (uid == "") {
                     LoginSignupScreen({ user ->
                         uidViewModel.modifyUid(user.uid)
-                        uidViewModel.modifyName(Firebase.auth.currentUser?.displayName ?: connectedUser?.email.toString().substringBefore('@'))
+                        uidViewModel.modifyName(
+                            Firebase.auth.currentUser?.displayName
+                                ?: connectedUser?.email.toString().substringBefore('@')
+                        )
                         connectedUser = user
                         FirebaseMessaging.getInstance().token.addOnCompleteListener {
                             val token = it.result
@@ -141,7 +154,21 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
                     })
                 } else {
-                    uidViewModel.modifyName(Firebase.auth.currentUser?.displayName ?: connectedUser?.email.toString().substringBefore('@'))
+                    runBlocking {
+                        uidViewModel.modifyName(
+                            Firebase.auth.currentUser?.displayName
+                                ?: connectedUser?.email.toString()
+                                    .substringBefore('@')
+                        )
+                    }
+                    FirebaseMessaging.getInstance().token.addOnCompleteListener {
+                        val token = it.result
+                        Firebase.firestore.collection("users")
+                            .document(Firebase.auth.currentUser?.uid ?: connectedUser!!.uid)
+                            .update("fcmToken", token)
+                        Log.d("FCM_TOKEN", "Token = ${it.result}")
+
+                    }
                     val name = uidViewModel.name.collectAsState().value
 
                     chatViewModel =
@@ -167,7 +194,8 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                         hasUnread = hasUnread,
                         paymentViewModel = paymentViewModel,
                         paymentSheet = paymentSheet,
-                        uidViewModel = uidViewModel
+                        uidViewModel = uidViewModel,
+                        imageViewModel = imageViewModel
                     )
                 }
             }

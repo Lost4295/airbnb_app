@@ -32,12 +32,15 @@ import androidx.navigation.NavController
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.ImageViewModel
+import android.util.Log
 
 @Composable
 fun CreateAnnouncement (
     viewModel: ApartmentViewModel,
     navController: NavController,
-    uid: String
+    uid: String,
+    imageViewModel: ImageViewModel
 ) {
     val colors = AirbnbTheme.colors
     val context = LocalContext.current
@@ -48,7 +51,6 @@ fun CreateAnnouncement (
     var address by rememberSaveable { mutableStateOf("") }
     var city by rememberSaveable { mutableStateOf("") }
     var price by rememberSaveable { mutableStateOf("") }
-    var images by rememberSaveable { mutableStateOf("") }
 
     Surface (
         modifier = Modifier
@@ -161,12 +163,9 @@ fun CreateAnnouncement (
                         return@Button
                     }
 
-                    val imagesList = images
-                        .split(",")
-                        .map { it.trim() }
-                        .filter { it.isNotEmpty() }
+                    val imagesList = imageViewModel.generateImages()
                     val now = System.currentTimeMillis()
-
+                    Log.d("CreateAnnouncement", "Creating apartment with images: $imagesList")
                     val apartment = ApartmentEntity(
                         id = 0,
                         title = title,

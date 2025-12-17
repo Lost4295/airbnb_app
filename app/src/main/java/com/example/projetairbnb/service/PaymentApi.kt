@@ -1,4 +1,4 @@
-package com.example.projetairbnb
+package com.example.projetairbnb.service
 
 import com.example.projetairbnb.ui.viewModels.PaymentIntentResponse
 import retrofit2.http.Body

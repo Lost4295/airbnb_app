@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.ui.components.ApartmentList
 import com.example.projetairbnb.ui.components.bars.topbars.FilterBar
@@ -29,16 +30,18 @@ import com.example.projetairbnb.ui.components.bars.topbars.SearchBar
 import com.example.projetairbnb.ui.components.footer.Footer
 import com.example.projetairbnb.ui.theme.AirbnbTheme
 import com.example.projetairbnb.ui.viewModels.ApartmentViewModel
+import com.example.projetairbnb.ui.viewModels.ImageViewModel
 
 
 @Composable
 fun HomepageScreen(
     viewModel: ApartmentViewModel,
     onClick: (Int) -> Unit,
-    searchQuery: String
+    searchQuery: String,
+    imageViewModel: ImageViewModel
 ) {
     // Utiliser la fonction de filtrage du ViewModel
-    var filteredApartments = viewModel.filteredApartments(searchQuery)
+    val filteredApartments = viewModel.filteredApartments(searchQuery)
     LaunchedEffect(Unit){
         viewModel.loadApartments()
     }
@@ -70,7 +73,8 @@ fun HomepageScreen(
                 ApartmentList(
                     title = if (searchQuery.isEmpty()) "Explore" else "Results for \"$searchQuery\"",
                     apartments = filteredApartments,
-                    onCLick = onClick
+                    onCLick = onClick,
+                    imageViewModel = imageViewModel
                 )
             }
         }
@@ -141,7 +145,8 @@ fun HomeScreenPreview() {
             ApartmentList(
                 title = "Explore",
                 apartments = previewApartments,
-                onCLick = { }
+                onCLick = { },
+                imageViewModel = viewModel()
             )
         }
     }

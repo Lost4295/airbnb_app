@@ -478,4 +478,6 @@ class ApartmentViewModel(
     fun clearError() {
         _error.value = null
     }
+
+
 }

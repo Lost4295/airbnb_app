@@ -37,6 +37,7 @@ import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.Destinations
+import com.example.projetairbnb.ui.viewModels.ImageViewModel
 import com.example.projetairbnb.ui.viewModels.PaymentViewModel
 import com.example.projetairbnb.ui.viewModels.UidViewModel
 import com.stripe.android.paymentsheet.PaymentSheet
@@ -52,7 +53,8 @@ fun NavGraph(
     reservationViewModel: ReservationViewModel,
     paymentViewModel: PaymentViewModel,
     paymentSheet: PaymentSheet,
-    uidViewModel: UidViewModel
+    uidViewModel: UidViewModel,
+    imageViewModel: ImageViewModel
 ) {
     val navController = rememberNavController()
     val onSearch: () -> Unit = { navController.navigate(Destinations.HOMEPAGE) }
@@ -112,7 +114,8 @@ fun NavGraph(
                     HomepageScreen(
                         viewModel,
                         onClick = { id -> navController.navigate("${Destinations.PROPERTY}/$id") },
-                        searchQuery = searchQuery
+                        searchQuery = searchQuery,
+                        imageViewModel = imageViewModel
                     )
                 }
 
@@ -127,7 +130,8 @@ fun NavGraph(
                         id = id,
                         viewModel = viewModel,
                         onBookClick = { navController.navigate("${Destinations.RESERVATION}/$id") },
-                        paddingValues = paddingValues
+                        paddingValues = paddingValues,
+                        imageViewModel = imageViewModel
                     )
                 }
 
@@ -195,7 +199,8 @@ fun NavGraph(
                     CreateAnnouncement(
                         viewModel,
                         navController = navController,
-                        uid = uid
+                        uid = uid,
+                        imageViewModel = imageViewModel
                     )
 
                 }

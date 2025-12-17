@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import org.junit.Test
 import kotlinx.coroutines.test.runTest
-import kotlin.reflect.KClass
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
@@ -40,7 +39,7 @@ class FailingChatRepository : ChatInterface {
         otherUserId: String
     ): Flow<Boolean> = throw NoNetworkException("No Network.")
 
-    override fun observeUsers(username: String): Flow<List<MessageUser>> =
+    override fun observeUsers(id: String): Flow<List<MessageUser>> =
         throw NoNetworkException("No Network.")
 
     override fun loadName(uid: String): Flow<String> = throw NoNetworkException("No Network.")
@@ -93,7 +92,7 @@ class FunctionalChatRepository : ChatInterface {
         emit(true)
     }
 
-    override fun observeUsers(username: String): Flow<List<MessageUser>> = flow {
+    override fun observeUsers(id: String): Flow<List<MessageUser>> = flow {
         emit(
             listOf(
                 MessageUser(id = "user456", username = "OtherUser"),
