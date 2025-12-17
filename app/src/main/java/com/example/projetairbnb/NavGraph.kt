@@ -1,7 +1,9 @@
 package com.example.projetairbnb
 
 import android.Manifest
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -42,6 +44,7 @@ import com.example.projetairbnb.ui.viewModels.PaymentViewModel
 import com.example.projetairbnb.ui.viewModels.UidViewModel
 import com.stripe.android.paymentsheet.PaymentSheet
 
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun NavGraph(

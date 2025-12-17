@@ -78,7 +78,6 @@ fun ConversationScreen(
 
 
     var messageText by remember { mutableStateOf("") }
-    val colors = AirbnbTheme.colors
     val listState = rememberLazyListState()
     val otherTyping by viewModel.otherUserTyping.collectAsState()
     val usernames = viewModel.usernames.collectAsState().value

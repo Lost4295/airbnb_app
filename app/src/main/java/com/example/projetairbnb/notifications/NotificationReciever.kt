@@ -6,13 +6,12 @@ import android.content.Intent
 import androidx.core.app.RemoteInput
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
-import androidx.lifecycle.viewModelScope
 import com.example.projetairbnb.MainActivity.Companion.isVisible
 import com.example.projetairbnb.service.NotificationData
+import com.example.projetairbnb.service.RetrofitInstance
 import com.google.firebase.firestore.FieldValue.serverTimestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 class NotificationReceiver : BroadcastReceiver() {

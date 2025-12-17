@@ -142,7 +142,7 @@ class FirebaseChatRepository : ChatInterface {
             }
             val test =
                 db.collection("messages").orderBy("timestamp").addSnapshotListener { snapshot, _ ->
-                    snapshot?.let {
+                    snapshot?.let { it ->
                         val messages = it.documents.map { doc ->
                             ChatMessage(
                                 doc.getString("id") ?: "id-${doc.hashCode()}",

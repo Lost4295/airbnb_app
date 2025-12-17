@@ -1,6 +1,6 @@
 package com.example.projetairbnb.ui.components.elements
 
-import RetrofitInstance
+import com.example.projetairbnb.service.RetrofitInstance
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

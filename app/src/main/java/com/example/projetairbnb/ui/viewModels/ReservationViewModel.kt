@@ -10,7 +10,7 @@ import com.example.projetairbnb.bdd.dao.LocationDao
 import com.example.projetairbnb.bdd.entity.LocationEntity
 import com.example.projetairbnb.repositories.FirebaseChatRepository
 import com.example.projetairbnb.service.ReservationService
-import com.example.projetairbnb.utils.NetworkUtils
+import com.example.projetairbnb.bdd.NetworkUtils
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import java.io.IOException
@@ -323,12 +323,12 @@ class ReservationViewModel(
     fun setError(message: String) {
         _error.value = message
     }
-
+    /*
     fun clearError() {
         Log.d(TAG, "clearError: Clearing error message")
         _error.value = null
     }
-
+    */
     fun resetSuccess() {
         Log.d(TAG, "resetSuccess: Resetting success state")
         _reservationSuccess.value = false

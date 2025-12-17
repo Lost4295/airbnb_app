@@ -1,8 +1,8 @@
 package com.example.projetairbnb
 
 
-import AppDatabase
-import RetrofitInstance
+import com.example.projetairbnb.bdd.AppDatabase
+import com.example.projetairbnb.service.RetrofitInstance
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Bundle
@@ -32,7 +32,7 @@ import com.example.projetairbnb.ui.viewModels.ChatViewModelFactory
 import com.example.projetairbnb.ui.viewModels.ImageViewModel
 import com.example.projetairbnb.ui.viewModels.ReservationViewModel
 import com.example.projetairbnb.ui.viewModels.UidViewModel
-import com.example.projetairbnb.utils.NetworkUtils
+import com.example.projetairbnb.bdd.NetworkUtils
 import com.example.projetairbnb.ui.viewModels.PaymentViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp

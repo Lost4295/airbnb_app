@@ -2,21 +2,16 @@ package com.example.projetairbnb.ui.viewModels
 
 import android.content.Context
 import android.util.Log
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetairbnb.R
 import com.example.projetairbnb.bdd.dao.ApartmentDao
 import com.example.projetairbnb.bdd.entity.ApartmentEntity
 import com.example.projetairbnb.service.ApartmentService
-import com.example.projetairbnb.utils.NetworkUtils
-import com.google.gson.Gson
-import kotlinx.coroutines.Dispatchers
+import com.example.projetairbnb.bdd.NetworkUtils
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -124,11 +119,9 @@ class ApartmentViewModel(
 
     // État du réseau
     private val _isOffline = mutableStateOf(false)
-    val isOffline = _isOffline
 
     // Nombre de modifications en attente de synchronisation
-    private val _pendingSyncCount = mutableStateOf(0)
-    val pendingSyncCount = _pendingSyncCount
+    private val _pendingSyncCount = mutableIntStateOf(0)
 
     init {
         loadApartments()
@@ -245,6 +238,7 @@ class ApartmentViewModel(
 
     // ========== METTRE À JOUR UN APPARTEMENT ==========
 
+    /*
     fun updateApartment(apartment: ApartmentEntity) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -280,7 +274,8 @@ class ApartmentViewModel(
             updatePendingSyncCount()
         }
     }
-
+    */
+    /*
     private suspend fun updateApartmentLocally(apartment: ApartmentEntity) {
         val localApartment = apartment.copy(needsSync = true)
         dao.update(localApartment)
@@ -293,9 +288,11 @@ class ApartmentViewModel(
         _error.value = "Modifié localement - Synchronisation en attente"
         _isOffline.value = true
     }
+    */
 
     // ========== SUPPRIMER UN APPARTEMENT ==========
 
+    /*
     fun deleteApartment(apartment: ApartmentEntity) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -326,7 +323,8 @@ class ApartmentViewModel(
             updatePendingSyncCount()
         }
     }
-
+    */
+    /*
     private suspend fun deleteApartmentLocally(apartment: ApartmentEntity) {
         if (apartment.needsSync && apartment.id.toInt() == 0) {
             // Si l'appartement n'a jamais été synchronisé, on peut le supprimer
@@ -345,9 +343,9 @@ class ApartmentViewModel(
         _error.value = "Supprimé localement - Synchronisation en attente"
         _isOffline.value = true
     }
-
+    */
     // ========== SYNCHRONISATION ==========
-
+    /*
     fun syncPendingChanges() {
         viewModelScope.launch {
             if (!hasNetwork()) {
@@ -387,6 +385,7 @@ class ApartmentViewModel(
                             }
                         }
                     } catch (e: Exception) {
+                        Log.e("error",e.toString())
                         syncFailed++
                         // Continuer avec les autres éléments
                     }
@@ -409,12 +408,7 @@ class ApartmentViewModel(
             updatePendingSyncCount()
         }
     }
-
-    // ========== RAFRAÎCHIR ==========
-
-    fun refresh() {
-        loadApartments()
-    }
+    */
 
     // ========== GESTION DES ERREURS API ==========
 
@@ -462,7 +456,7 @@ class ApartmentViewModel(
     private fun updatePendingSyncCount() {
         viewModelScope.launch {
             val count = dao.getPendingSync().size
-            _pendingSyncCount.value = count
+            _pendingSyncCount.intValue = count
         }
     }
 
@@ -474,10 +468,4 @@ class ApartmentViewModel(
                     it.city.contains(query, ignoreCase = true)
         }
     }
-
-    fun clearError() {
-        _error.value = null
-    }
-
-
 }
