@@ -53,8 +53,9 @@ fun MessagerieScreen(
                 }
                 Text(
                     text = "No network connection available.",
-                    modifier = Modifier.padding(top = 8.dp),
-                    fontSize = 50.sp
+                    modifier = Modifier.padding(15.dp),
+                    lineHeight = 50.sp,
+                    fontSize = 45.sp,
                 )
             }
         }

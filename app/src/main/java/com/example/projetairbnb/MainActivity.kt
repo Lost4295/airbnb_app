@@ -5,11 +5,13 @@ import com.example.projetairbnb.bdd.AppDatabase
 import com.example.projetairbnb.service.RetrofitInstance
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,6 +71,7 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
         hasNetwork = NetworkUtils.isNetworkAvailable(this)
     }
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     override fun onCreate(savedInstanceState: Bundle?) {
         paymentSheet = Builder(::onPaymentResult).build(this)
         super.onCreate(savedInstanceState)
@@ -137,38 +140,26 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
                 if (uid == "") {
                     LoginSignupScreen({ user ->
-                        uidViewModel.modifyUid(user.uid)
-                        uidViewModel.modifyName(
-                            Firebase.auth.currentUser?.displayName
-                                ?: connectedUser?.email.toString().substringBefore('@')
-                        )
-                        connectedUser = user
-                        FirebaseMessaging.getInstance().token.addOnCompleteListener {
-                            val token = it.result
-                            Firebase.firestore.collection("users")
-                                .document(user.uid)
-                                .update("fcmToken", token)
-                            Log.d("FCM_TOKEN", "Token = ${it.result}")
+                        if (hasNetwork) {
+                            uidViewModel.modifyUid(user.uid)
+                            uidViewModel.modifyName(
+                                Firebase.auth.currentUser?.displayName
+                                    ?: connectedUser?.email.toString().substringBefore('@')
+                            )
+                            connectedUser = user
+                            FirebaseMessaging.getInstance().token.addOnCompleteListener {
+                                val token = it.result
+                                Firebase.firestore.collection("users")
+                                    .document(user.uid)
+                                    .update("fcmToken", token)
+                                Log.d("FCM_TOKEN", "Token = ${it.result}")
 
+                            }
                         }
 
                     })
                 } else {
-                    runBlocking {
-                        uidViewModel.modifyName(
-                            Firebase.auth.currentUser?.displayName
-                                ?: connectedUser?.email.toString()
-                                    .substringBefore('@')
-                        )
-                    }
-                    FirebaseMessaging.getInstance().token.addOnCompleteListener {
-                        val token = it.result
-                        Firebase.firestore.collection("users")
-                            .document(Firebase.auth.currentUser?.uid ?: connectedUser!!.uid)
-                            .update("fcmToken", token)
-                        Log.d("FCM_TOKEN", "Token = ${it.result}")
 
-                    }
                     val name = uidViewModel.name.collectAsState().value
 
                     chatViewModel =
@@ -179,10 +170,26 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
                                 FirebaseChatRepository()
                             )
                         )[ChatViewModel::class.java]
+                    if (hasNetwork) {
 
+                        runBlocking {
+                            uidViewModel.modifyName(
+                                Firebase.auth.currentUser?.displayName
+                                    ?: connectedUser?.email.toString()
+                                        .substringBefore('@')
+                            )
+                        }
+                        FirebaseMessaging.getInstance().token.addOnCompleteListener {
+                            val token = it.result
+                            Firebase.firestore.collection("users")
+                                .document(Firebase.auth.currentUser?.uid ?: connectedUser!!.uid)
+                                .update("fcmToken", token)
+                            Log.d("FCM_TOKEN", "Token = ${it.result}")
+
+                        }
                     chatViewModel.observeUnreadMessages()
+                    }
                     val hasUnread by chatViewModel.unreadMessage.collectAsState()
-
 
 
                     NavGraph(
@@ -203,9 +210,6 @@ open class MainActivity : ComponentActivity(), LifecycleObserver {
 
     }
 
-    override fun onResume() {
-        super.onResume()
-    }
 
     private fun onPaymentResult(paymentSheetResult: PaymentSheetResult) {
         when (paymentSheetResult) {

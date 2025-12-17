@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.request.colorSpace
 import com.example.projetairbnb.ui.theme.AirbnbTheme.colors
 
 @Composable
@@ -45,7 +46,6 @@ fun ApartmentTopBar(
         CircleIconButton(
             onClick = onBackClick,
             backgroundColor = colors.card,
-            iconColor = colors.iconDefault
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -63,7 +63,6 @@ fun ApartmentTopBar(
             CircleIconButton(
                 onClick = onShareClick,
                 backgroundColor = colors.card,
-                iconColor = colors.iconDefault
             ) {
                 Icon(
                     imageVector = Icons.Default.Share,
@@ -78,7 +77,6 @@ fun ApartmentTopBar(
                 CircleIconButton(
                     onClick = onClickFavourite,
                     backgroundColor = colors.card,
-                    iconColor = if (isFavorited) colors.primary else colors.iconDefault
                 ) {
                     Icon(
                         imageVector = if (isFavorited) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -96,7 +94,6 @@ fun ApartmentTopBar(
 private fun CircleIconButton(
     onClick: () -> Unit,
     backgroundColor: Color,
-    iconColor: Color,
     content: @Composable () -> Unit
 ) {
     Box(
@@ -106,7 +103,7 @@ private fun CircleIconButton(
             .clip(CircleShape)
             .background(backgroundColor)
             .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         content()
     }
