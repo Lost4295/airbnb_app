@@ -1,6 +1,7 @@
 package com.example.projetairbnb.ui.viewModels
 
 import androidx.lifecycle.ViewModel
+import com.example.projetairbnb.MainActivity
 import com.example.projetairbnb.service.ImageApi
 import kotlinx.coroutines.runBlocking
 
@@ -10,8 +11,10 @@ class ImageViewModel(
 
     fun ifImageExists(path: String): Boolean {
         var imageExists = false
-        runBlocking {
-            imageExists = imageApi.ifImageExists(path).exists
+        if (MainActivity.hasNetwork) {
+            runBlocking {
+                imageExists = imageApi.ifImageExists(path).exists
+            }
         }
         return imageExists
     }

@@ -30,7 +30,7 @@ open class ChatViewModel(
     private val _allMessages = MutableStateFlow<List<ChatMessage>>(emptyList())
 
     private val _otherUserTyping = MutableStateFlow(false)
-     val otherUserTyping = _otherUserTyping.asStateFlow()
+    val otherUserTyping = _otherUserTyping.asStateFlow()
     private val _usernames = MutableStateFlow<Map<String, String>>(emptyMap())
     val usernames = _usernames.asStateFlow()
 
@@ -38,35 +38,55 @@ open class ChatViewModel(
     val messages: StateFlow<List<ChatMessage>> = _conversationMessages
 
     init {
-        registerUser()
-        viewModelScope.launch {
-            observeUsers()
-            chatRepository.initChat().collect { messages ->
-                Log.d("ChatViewModel", "New messages received: ${messages.size}")
-                _allMessages.value = messages
+        try {
+            registerUser()
+            viewModelScope.launch {
+                try {
+
+                    observeUsers()
+                    chatRepository.initChat().collect { messages ->
+                        Log.d("ChatViewModel", "New messages received: ${messages.size}")
+                        _allMessages.value = messages
+                    }
+                } catch (exc: Exception) {
+                    Log.e("ChatViewModel", "Error in init block: ${exc.message}")
+                }
             }
+        } catch (exception: Exception) {
+            Log.e("ChatViewModel", "Error initializing ChatViewModel: ${exception.message}")
         }
     }
 
     fun loadName(userId: String) {
-        viewModelScope.launch {
-            chatRepository.loadName(userId).collect { name ->
-                val currentMap = _usernames.value.toMutableMap()
-                currentMap[userId] = name
-                _usernames.value = currentMap
+        try {
+            viewModelScope.launch {
+                chatRepository.loadName(userId).collect { name ->
+                    val currentMap = _usernames.value.toMutableMap()
+                    currentMap[userId] = name
+                    _usernames.value = currentMap
+                }
             }
+        } catch (exception: Exception) {
+            Log.e("ChatViewModel", "Error loading name for user $userId: ${exception.message}")
         }
     }
 
-    open fun getMessages(sender: String) {
-        viewModelScope.launch {
-            _allMessages.collect { list ->
-                _conversationMessages.value =
-                    list.filter { msg ->
-                        (msg.senderId == myID && msg.recieverId == sender) ||
-                                (msg.senderId == sender && msg.recieverId == myID)
-                    }
+    fun getMessages(sender: String) {
+        try {
+            viewModelScope.launch {
+                _allMessages.collect { list ->
+                    _conversationMessages.value =
+                        list.filter { msg ->
+                            (msg.senderId == myID && msg.recieverId == sender) ||
+                                    (msg.senderId == sender && msg.recieverId == myID)
+                        }
+                }
             }
+        } catch (exception: Exception) {
+            Log.e(
+                "ChatViewModel",
+                "Error getting messages for sender $sender: ${exception.message}"
+            )
         }
     }
 
@@ -79,53 +99,88 @@ open class ChatViewModel(
         val sentText = text.trim()
         if (sentText.isEmpty()) return
         val id = recieverId ?: "all"
-        viewModelScope.launch {
-            chatRepository.sendMessage(text, senderName, id, conversationId, myID)
-            RetrofitInstance.notificationApi.sendNotification(
-                NotificationData(
-                    sender = myName,
-                    receiver = id,
-                    text = sentText,
-                    senderId = myID
+        try {
+
+            viewModelScope.launch {
+                chatRepository.sendMessage(text, senderName, id, conversationId, myID)
+                RetrofitInstance.notificationApi.sendNotification(
+                    NotificationData(
+                        sender = myName,
+                        receiver = id,
+                        text = sentText,
+                        senderId = myID
+                    )
                 )
-            )
+            }
+        } catch (exception: Exception) {
+            Log.e("ChatViewModel", "Error sending message: ${exception.message}")
         }
     }
 
 
     fun observeOtherUserTyping(conversationId: String, otherUserId: String) {
-        viewModelScope.launch {
-            chatRepository.observeOtherUserTyping(
-                conversationId,
-                otherUserId,
-            ).collect {
-                _otherUserTyping.value = it
+        try {
+
+            viewModelScope.launch {
+                chatRepository.observeOtherUserTyping(
+                    conversationId,
+                    otherUserId,
+                ).collect {
+                    _otherUserTyping.value = it
+                }
             }
+        } catch (exception: Exception) {
+            Log.e(
+                "ChatViewModel",
+                "Error observing typing status for user $otherUserId: ${exception.message}"
+            )
         }
     }
 
     fun markMessagesAsRead(senderId: String) {
-        chatRepository.markMessagesAsRead(senderId, myID)
+        try {
+            chatRepository.markMessagesAsRead(senderId, myID)
+        } catch (exception: Exception) {
+            Log.e(
+                "ChatViewModel",
+                "Error marking messages as read for sender $senderId: ${exception.message}"
+            )
+        }
     }
 
     fun registerUser() {
-        chatRepository.registerUser(myName, myID)
+        try {
+
+            chatRepository.registerUser(myName, myID)
+        } catch (exception: Exception) {
+            Log.e("ChatViewModel", "Error registering user: ${exception.message}")
+        }
     }
 
     fun observeUsers() {
         viewModelScope.launch {
-            chatRepository.observeUsers(myID).collect {
-                _users.value = it
+            try {
+                Log.d("ChatViewModel", "Starting to observe users for ID: $myID")
+                chatRepository.observeUsers(myID).collect {
+                    _users.value = it
+                }
+            } catch (exception: Exception) {
+                Log.e("ChatViewModel", "Error starting to observe users: ${exception.message}")
             }
         }
     }
 
     fun observeUnreadMessages() {
+
         viewModelScope.launch {
-            chatRepository.observeUnreadMessages(myID).collect {
-                val unreadCountByUser = it.filter { entry -> entry.value > 0 }
-                _unreadByUser.value = unreadCountByUser
-                _unreadMessage.value = it.isNotEmpty()
+            try {
+                chatRepository.observeUnreadMessages(myID).collect {
+                    val unreadCountByUser = it.filter { entry -> entry.value > 0 }
+                    _unreadByUser.value = unreadCountByUser
+                    _unreadMessage.value = it.isNotEmpty()
+                }
+            } catch (exception: Exception) {
+                Log.e("ChatViewModel", "Error observing unread messages: ${exception.message}")
             }
         }
     }

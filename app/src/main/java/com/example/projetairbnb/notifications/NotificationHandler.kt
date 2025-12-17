@@ -13,12 +13,12 @@ class NotificationHandler(private val context: Context) {
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
     private val notificationChannelID = "notification_channel_id"
 
-    private val KEY_TEXT_REPLY = "key_text_reply"
+    private val keyTextReply = "key_text_reply"
     fun showSimpleNotification(title: String, message: String, recieverId: String, myId:String,
                                conversationId: String,
                                senderName: String) {
         val replyLabel = "Enter your reply here"
-        val remoteInput: RemoteInput = RemoteInput.Builder(KEY_TEXT_REPLY)
+        val remoteInput: RemoteInput = RemoteInput.Builder(keyTextReply)
             .setLabel(replyLabel)
             .build()
         val intent = Intent(context, NotificationReceiver::class.java).apply {

@@ -1,6 +1,8 @@
 package com.example.projetairbnb.repositories
 
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresExtension
 import com.example.projetairbnb.MainActivity
 import com.example.projetairbnb.ui.components.ChatMessage
 import com.example.projetairbnb.ui.components.MessageUser
@@ -16,6 +18,7 @@ import kotlinx.coroutines.tasks.await
 
 class FirebaseChatRepository : ChatInterface {
     private val db = Firebase.firestore
+    @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     override suspend fun sendMessage(
         text: String,
         senderName: String,
@@ -42,6 +45,7 @@ class FirebaseChatRepository : ChatInterface {
 
     }
 
+    @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     override fun observeUsers(id: String): Flow<List<MessageUser>> = callbackFlow {
         if (!MainActivity.hasNetwork) {
             Log.d("FirebaseChatRepository", "No network available, cannot observe users.")
@@ -109,6 +113,7 @@ class FirebaseChatRepository : ChatInterface {
     }
 
 
+    @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     override fun markMessagesAsRead(senderId: String, recieverId: String) {
         if (!MainActivity.hasNetwork) {
             Log.d("FirebaseChatRepository", "No network available, cannot mark messages as read.")
@@ -134,6 +139,7 @@ class FirebaseChatRepository : ChatInterface {
     }
 
 
+    @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     override fun initChat(): Flow<List<ChatMessage>> =
         callbackFlow {
             if (!MainActivity.hasNetwork) {
@@ -160,6 +166,7 @@ class FirebaseChatRepository : ChatInterface {
         }
 
 
+    @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     override suspend fun observeUnreadMessages(recieverId: String): Flow<Map<String, Int>> =
         callbackFlow {
             if (!MainActivity.hasNetwork) {
@@ -203,6 +210,7 @@ class FirebaseChatRepository : ChatInterface {
         awaitClose { listener.remove() }
     }
 
+    @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     fun createConversation(conversationId: String, userIds: List<String>) {
         if (!MainActivity.hasNetwork) {
             Log.d("FirebaseChatRepository", "No network available, cannot create conversation.")
@@ -215,6 +223,7 @@ class FirebaseChatRepository : ChatInterface {
     }
 
 
+    @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     override fun loadName(uid: String): Flow<String> = callbackFlow {
         if (!MainActivity.hasNetwork) {
             Log.d("FirebaseChatRepository", "No network available, cannot load user name.")
