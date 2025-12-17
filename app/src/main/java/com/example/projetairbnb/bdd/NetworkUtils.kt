@@ -1,4 +1,4 @@
-package com.example.projetairbnb.utils
+package com.example.projetairbnb.bdd
 
 import android.Manifest
 import android.content.Context
@@ -6,7 +6,6 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import androidx.annotation.RequiresPermission
-import com.example.projetairbnb.bdd.dao.ApartmentDao
 
 
 object NetworkUtils {

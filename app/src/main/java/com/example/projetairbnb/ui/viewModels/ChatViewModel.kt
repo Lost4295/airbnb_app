@@ -1,7 +1,7 @@
 package com.example.projetairbnb.ui.viewModels
 
 
-import RetrofitInstance
+import com.example.projetairbnb.service.RetrofitInstance
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 
-class ChatViewModel(
+open class ChatViewModel(
     private val myID: String, private val myName: String,
     private val chatRepository: ChatInterface
 ) : ViewModel() {

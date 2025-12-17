@@ -1,7 +1,8 @@
+package com.example.projetairbnb.bdd
+
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.example.projetairbnb.bdd.Converters
 import com.example.projetairbnb.bdd.dao.ApartmentDao
 import com.example.projetairbnb.bdd.dao.ConversationDao
 import com.example.projetairbnb.bdd.dao.LocationDao
@@ -23,6 +24,7 @@ import com.example.projetairbnb.bdd.entity.UserEntity
         UserEntity::class,
     ], version = 9
 )
+
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun apartmentDao(): ApartmentDao

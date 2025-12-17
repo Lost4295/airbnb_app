@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.*
@@ -218,7 +217,6 @@ private fun ReservationCard(
     val startDateStr = dateFormat.format(Date(reservation.startDate))
     val endDateStr = dateFormat.format(Date(reservation.endDate))
     val nights = ((reservation.endDate - reservation.startDate) / 86400000L).coerceAtLeast(1)
-    val totalTravelers = reservation.adults + reservation.kids + reservation.babies
 
     Card(
         modifier = Modifier.fillMaxWidth(),

@@ -1,6 +1,6 @@
 package com.example.projetairbnb.ui.components.elements
 
-import RetrofitInstance
+import com.example.projetairbnb.service.RetrofitInstance
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

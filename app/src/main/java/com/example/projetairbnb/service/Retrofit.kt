@@ -1,8 +1,5 @@
-import com.example.projetairbnb.service.PaymentApi
-import com.example.projetairbnb.service.ApartmentService
-import com.example.projetairbnb.service.ImageApi
-import com.example.projetairbnb.service.NotificationApi
-import com.example.projetairbnb.service.ReservationService
+package com.example.projetairbnb.service
+
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
